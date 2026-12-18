@@ -45,15 +45,20 @@ Hapus baris dari `avocadoid_admins` untuk mencabut akses admin.
 ## 3. Isi `.env.local`
 
 Buka **Project Settings → API** (atau halaman *Connect*), ambil Project URL dan
-anon/public key, lalu isi `.env.local` di akar proyek:
+publishable key (proyek baru: `sb_publishable_...`) atau anon/public key (proyek
+lama), lalu isi `.env.local` di akar proyek:
 
 ```env
 NEXT_PUBLIC_DATA_MODE=supabase
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-public-key>
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+# atau untuk proyek lama:
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-public-key>
 ```
 
-Jangan pernah memakai `service_role` key di variabel `NEXT_PUBLIC_*`.
+Jangan pernah memakai secret/service role key di variabel `NEXT_PUBLIC_*`
+(secret key cukup disimpan lokal sebagai `SUPABASE_SECRET_KEY` dan tidak dipakai
+frontend).
 
 ## 4. Inisialisasi data awal
 

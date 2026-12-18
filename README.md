@@ -68,7 +68,8 @@ Pada **mode `supabase`**, form login meminta **email dan password akun Supabase 
 | `NEXT_PUBLIC_ADMIN_USERNAME` | `admin` | Username admin mode lokal. |
 | `NEXT_PUBLIC_ADMIN_PASSWORD` | `avocadoid123` | Password admin mode lokal. |
 | `NEXT_PUBLIC_SUPABASE_URL` | — | Wajib mode `supabase`: Project URL Supabase. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — | Wajib mode `supabase`: anon/public key Supabase. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — | Mode `supabase` (proyek lama): anon/public key Supabase. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | — | Mode `supabase` (proyek baru): publishable key (`sb_publishable_...`); pengganti nama `ANON_KEY`. Cukup isi salah satu. |
 
 Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm run dev` / `npm run build`** setelah mengubahnya. Jangan pernah menaruh `service_role` key di env `NEXT_PUBLIC_*`.
 
@@ -283,7 +284,7 @@ Verifikasi tambahan **end-to-end di Chrome headless** terhadap build produksi ya
 ## 8. Deploy ke Cloudflare Pages + Supabase
 
 1. Siapkan proyek Supabase, jalankan migrasi SQL, buat akun admin di Supabase Auth, dan daftarkan ke `avocadoid_admins` (lihat [`supabase/README.md`](supabase/README.md)).
-2. Isi `.env.local` dengan `NEXT_PUBLIC_DATA_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Isi `.env.local` dengan `NEXT_PUBLIC_DATA_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (atau `NEXT_PUBLIC_SUPABASE_ANON_KEY` untuk proyek lama).
 3. Login Wrangler sekali di mesin build: `npx wrangler login`.
 4. Deploy: `npm run deploy:cloudflare` (menjalankan `next build` dengan `NEXT_STATIC_EXPORT=1` ke `out/`, lalu `wrangler pages deploy out --project-name avocado-store --branch main`).
 
