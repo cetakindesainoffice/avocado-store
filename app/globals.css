@@ -21,11 +21,54 @@ body {
   color: #14532d;
 }
 
+/* Struk pelanggan: hanya tampil di media cetak melalui portal body. */
+.receipt-print-portal {
+  display: none;
+}
+
 /* Print-friendly */
 @media print {
   @page {
     size: A4 landscape;
     margin: 10mm;
+  }
+
+  @page receipt {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body.receipt-printing > * {
+    display: none !important;
+  }
+
+  body.receipt-printing .receipt-print-portal {
+    display: block !important;
+  }
+
+  body.receipt-printing .receipt-print-portal .receipt-sheet {
+    page: receipt;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+    font-size: 10.5px !important;
+    line-height: 1.45 !important;
+  }
+
+  body.receipt-printing .receipt-print-portal .receipt-sheet table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  body.receipt-printing .receipt-print-portal .receipt-sheet tr {
+    break-inside: avoid;
   }
 
   html,

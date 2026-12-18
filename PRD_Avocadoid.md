@@ -3,7 +3,7 @@
 | Metadata | Detail |
 | :--- | :--- |
 | **Nama Produk** | **Avocadoid** (Web App Toko, Stok Anti-Busuk, Konversi Frozen & Pelaporan) |
-| **Versi Dokumen** | v2.3 (Final MVP & Presentasi + Mode Supabase + Deploy Cloudflare Pages) |
+| **Versi Dokumen** | v2.4 (Final MVP & Presentasi + Mode Supabase + Deploy Cloudflare Pages + Cetak Struk Pelanggan) |
 | **Status** | Disetujui untuk implementasi Tahap 1 (Mode Local) dan Tahap 2 (Mode Supabase + Cloudflare Pages) |
 | **Lingkungan Pengembangan** | Visual Studio Code (VS Code) |
 | **Strategi Data** | **Dual-Mode / Local-First**. Mode `local` memakai `localStorage`; mode `supabase` memakai PostgreSQL + Supabase Auth melalui antarmuka *repository* yang sama |
@@ -20,6 +20,7 @@
 | v2.1 | Mengunci keputusan: seed relatif tanggal pertama, FEFO, konversi default 2 pack dapat diubah, Nilai Susut berbasis modal, dasar periode laporan, CRUD produk, pengaturan toko, kriteria penerimaan, ruang lingkup Tahap 1 |
 | v2.2 | Penyempurnaan storefront & admin: hapus akses Admin dari halaman pelanggan, banner promo multi-gambar yang dapat diunggah & berganti otomatis, gambar + deskripsi per produk, hapus teks akun demo di login, perbaikan modal detail pesanan yang tidak dapat discroll ke atas, dan periode laporan **rentang tanggal** |
 | v2.3 | Implementasi Tahap 2: mode `supabase` (PostgreSQL JSONB state + RPC atomik + RLS + Supabase Auth email/password untuk admin), seed khusus admin, dan deploy static export ke Cloudflare Pages |
+| v2.4 | Penambahan **Cetak Struk Pembayaran Pelanggan** dari modal rincian pesanan admin: pratinjau struk berisi identitas toko, data pesanan, item, total, metode & status, serta tombol cetak/simpan PDF dengan tata letak print khusus struk |
 
 > **Dokumen ini adalah sumber kebenaran (*source of truth*) proyek.** Setiap implementasi wajib mengacu pada PRD ini. Jika ditemukan kebutuhan perubahan di tengah pengerjaan, perbarui PRD terlebih dahulu, baru ubah kode.
 
@@ -251,6 +252,7 @@ Semua halaman di bawah `/admin` kecuali login berada dalam layout terproteksi de
   - Filter status (default `PENDING`; tersedia `CONFIRMED`, `CANCELLED`, dan Semua) serta pencarian kode/nama pelanggan.
   - Detail pesanan: data pelanggan, pemenuhan, catatan, item & snapshot harga, total, metode bayar, status, dan pratinjau **bukti transaksi** (gambar dapat diperbesar) untuk Transfer/QRIS.
   - **Modal detail pesanan responsif:** dialog dibatasi tinggi viewport dengan area isi yang dapat discroll sendiri dan header tetap terlihat, sehingga bagian atas detail selalu dapat dicapai baik pada layar besar maupun kecil, bahkan saat data pesanan banyak. Modal detail memakai lebar yang lebih lega di layar besar.
+  - **Cetak Struk Pembayaran Pelanggan:** tombol **Cetak Struk** pada modal detail pesanan membuka pratinjau struk berformat kertas struk/A4 portrait berisi identitas toko (nama, alamat, telepon dari Pengaturan Toko), kode pesanan, tanggal pesanan/konfirmasi, data pelanggan & pemenuhan, daftar item (qty, harga satuan, subtotal), total tagihan, metode pembayaran, status pesanan, catatan, dan keterangan status (belum lunas/menunggu konfirmasi, terkonfirmasi, atau dibatalkan). Struk **tidak menampilkan data internal** (HPP, laba kotor, alokasi batch). Tombol **Cetak / Simpan PDF** memanggil dialog cetak browser dengan CSS print khusus yang hanya mencetak area struk; tersedia di kedua mode data (`local` dan `supabase`) dan untuk semua status pesanan.
   - Tombol **Konfirmasi / Terima** (hanya untuk `PENDING`): menjalankan alokasi FEFO & validasi stok; bila gagal tampilkan alasan tanpa mengubah data; bila sukses perbarui status, `confirmed_at`, alokasi, dan stok.
   - Tombol **Tolak / Batalkan** (hanya untuk `PENDING`): ubah ke `CANCELLED` tanpa menyentuh stok, dengan konfirmasi dialog.
 - **Manajemen Stok & Konversi Frozen (`/admin/stok`):**
@@ -268,7 +270,7 @@ Semua halaman di bawah `/admin` kecuali login berada dalam layout terproteksi de
 - **Pengaturan (`/admin/pengaturan`):**
   - Form pengaturan toko & pembayaran (bagian 2.5) dengan validasi dan pratinjau QRIS.
   - **Kelola banner toko:** unggah beberapa gambar sekaligus, pratinjau, hapus, dan simpan; banner langsung tampil di carousel halaman pelanggan.
-  - Tombol **Reset Data Demo** dengan dialog konfirmasi (hanya mode local).
+  - Tombol **Reset Data Demo** dengan dialog konfirmasi (berlaku di mode `local` dan `supabase`).
 
 ### 3.3 Daftar Rute
 
@@ -444,7 +446,7 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 2. **Domain & Logika Bisnis:** Buat tipe data, validasi integer, format uang/tanggal WIB, FEFO, siklus pesanan, konversi, susut, agregator laporan harian/bulanan/tahunan dengan pemisahan Nilai Susut, serta unit test-nya.
 3. **Repository Lokal, Seed & Auth:** Implementasikan antarmuka repository + adapter `local` (`localStorage` berversi), seed relatif [Bagian 2.7], reset demo, serta session guard admin [Bagian 2.4].
 4. **Panel Pelanggan:** Banner promo, katalog bergambar + deskripsi, keranjang, checkout (Transfer/QRIS/Bayar di Toko + unggah/kompresi bukti), dan halaman cek status pesanan.
-5. **Panel Admin:** Dashboard, antrean pesanan + pratinjau bukti + konfirmasi/tolak (modal responsif), manajemen stok (stok masuk, konversi frozen, catat barang busuk), CRUD produk bergambar + deskripsi, pengaturan toko + banner + reset demo.
+5. **Panel Admin:** Dashboard, antrean pesanan + pratinjau bukti + konfirmasi/tolak (modal responsif) + cetak struk pelanggan, manajemen stok (stok masuk, konversi frozen, catat barang busuk), CRUD produk bergambar + deskripsi, pengaturan toko + banner + reset demo.
 6. **Modul Laporan & Ekspor:** Laporan harian/bulanan/tahunan/rentang tanggal, pemisahan Nilai Susut, tombol Print, Export Excel, Export PDF.
 7. **Verifikasi & Dokumentasi:** Jalankan unit test, `tsc --noEmit`, `npm run build`, smoke test alur utama; tulis README (cara jalan, kredensial default, env, aturan bisnis, batasan mode local).
 
@@ -469,6 +471,7 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 - [ ] CRUD produk lengkap dengan aturan kategori tidak dapat diubah, penonaktifan, dan larangan hapus permanen bila sudah direferensikan; produk mendukung gambar & deskripsi yang tampil di katalog.
 - [ ] Halaman pelanggan tidak menampilkan tombol/tautan Admin; banner promo multi-gambar dapat diunggah admin dan berganti otomatis; login admin tidak menampilkan teks akun demo.
 - [ ] Modal detail pesanan dapat discroll sampai bagian atas pada layar besar maupun kecil, termasuk saat data banyak.
+- [ ] Modal detail pesanan menyediakan **Cetak Struk** pelanggan dengan pratinjau dan hasil cetak/PDF bersih (hanya struk, tanpa data internal HPP/laba/alokasi batch) yang memuat identitas toko, data pesanan, item, total, metode, dan status.
 - [ ] Laporan harian/bulanan/tahunan/rentang tanggal memakai batas WIB dan dasar tanggal yang ditetapkan; Nilai Susut tampil terpisah di dashboard, laporan, Excel, PDF, dan print.
 - [ ] Tombol Print, Export Excel (`.xlsx`), dan Export PDF (`.pdf`) menghasilkan keluaran rapi yang dapat dibuka.
 - [ ] Seed relatif tanggal pertama memuat produk, batch (kedaluwarsa/mendekati busuk/aman), pesanan pending/terkonfirmasi/batal, konversi, dan susut yang konsisten; Reset Data Demo berfungsi.

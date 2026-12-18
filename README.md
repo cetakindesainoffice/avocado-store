@@ -97,7 +97,7 @@ Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm
 | `/status` | Publik | Cek status pesanan (mendukung `/status?code=AVC-...`). |
 | `/admin/login` | Publik (redirect ke `/admin` bila sudah login) | Form login admin (tanpa teks akun demo). |
 | `/admin` | Admin | Dashboard ringkasan + peringatan masa simpan + antrean *pending*. |
-| `/admin/pesanan` | Admin | Antrean pesanan, detail dalam modal responsif (dapat discroll sampai atas), pratinjau bukti, Konfirmasi / Batalkan. |
+| `/admin/pesanan` | Admin | Antrean pesanan, detail dalam modal responsif (dapat discroll sampai atas), pratinjau bukti, **Cetak Struk** pelanggan (pratinjau + cetak/simpan PDF), Konfirmasi / Batalkan. |
 | `/admin/stok` | Admin | Daftar batch (FEFO), stok masuk, konversi frozen, catat susut. |
 | `/admin/produk` | Admin | CRUD produk (gambar & deskripsi) + kolom Stok Tersedia. |
 | `/admin/laporan` | Admin | Laporan Harian/Bulanan/Tahunan/Rentang Tanggal, Print, Export Excel & PDF. |

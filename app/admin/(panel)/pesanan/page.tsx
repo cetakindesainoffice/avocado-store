@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { OrderReceipt, ReceiptPrintPortal } from '@/components/admin/OrderReceipt';
 import {
   Alert,
   Badge,
@@ -9,6 +10,7 @@ import {
   EmptyState,
   Modal,
   PageLoading,
+  Spinner,
   cn,
   inputClass,
   tableClass,
@@ -27,7 +29,9 @@ import {
   formatRupiah,
   unitDisplayLabel,
 } from '@/lib/domain/format';
-import type { OrderDetail, OrderStatus } from '@/lib/domain/types';
+import type { OrderDetail, OrderStatus, StoreSettings } from '@/lib/domain/types';
+
+type ModalView = 'detail' | 'receipt';
 
 type FilterValue = OrderStatus | 'ALL';
 
@@ -61,10 +65,14 @@ export default function AdminOrdersPage() {
   const [filter, setFilter] = useState<FilterValue>('PENDING');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [modalView, setModalView] = useState<ModalView>('detail');
   const [busyAction, setBusyAction] = useState<'confirm' | 'cancel' | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(true);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -83,10 +91,37 @@ export default function AdminOrdersPage() {
     void load();
   }, [load]);
 
+  const loadSettings = useCallback(async () => {
+    setSettingsLoading(true);
+    setSettingsError(null);
+    try {
+      setSettings(await repo.settings.get());
+    } catch (err) {
+      setSettingsError(getErrorMessage(err));
+    } finally {
+      setSettingsLoading(false);
+    }
+  }, [repo]);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
+
   const selectedOrder = useMemo(
     () => orders.find((order) => order.id === selectedId) ?? null,
     [orders, selectedId],
   );
+
+  const receiptActive =
+    modalView === 'receipt' && selectedOrder !== null && settings !== null;
+
+  useEffect(() => {
+    if (!receiptActive) return;
+    document.body.classList.add('receipt-printing');
+    return () => {
+      document.body.classList.remove('receipt-printing');
+    };
+  }, [receiptActive]);
 
   const counts = useMemo(() => {
     const base: Record<FilterValue, number> = {
@@ -114,6 +149,7 @@ export default function AdminOrdersPage() {
 
   const openOrder = (orderId: string) => {
     setSelectedId(orderId);
+    setModalView('detail');
     setModalError(null);
     setConfirmCancel(false);
   };
@@ -121,8 +157,13 @@ export default function AdminOrdersPage() {
   const closeModal = () => {
     if (busyAction) return;
     setSelectedId(null);
+    setModalView('detail');
     setModalError(null);
     setConfirmCancel(false);
+  };
+
+  const handlePrintReceipt = () => {
+    window.print();
   };
 
   const replaceOrder = (updated: OrderDetail) => {
@@ -338,10 +379,65 @@ export default function AdminOrdersPage() {
       <Modal
         open={selectedOrder !== null}
         onClose={closeModal}
-        title={selectedOrder ? `Detail Pesanan ${selectedOrder.order_code}` : 'Detail Pesanan'}
-        maxWidth="max-w-4xl"
+        title={
+          selectedOrder
+            ? modalView === 'receipt'
+              ? `Struk Pembayaran ${selectedOrder.order_code}`
+              : `Detail Pesanan ${selectedOrder.order_code}`
+            : 'Detail Pesanan'
+        }
+        maxWidth={modalView === 'receipt' ? 'max-w-lg' : 'max-w-4xl'}
       >
-        {selectedOrder ? (
+        {selectedOrder && modalView === 'receipt' ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={() => setModalView('detail')}
+              >
+                ← Kembali ke Detail
+              </Button>
+              <Button
+                size="sm"
+                type="button"
+                onClick={handlePrintReceipt}
+                disabled={!settings}
+              >
+                🖨️ Cetak / Simpan PDF
+              </Button>
+            </div>
+            <p className="text-xs leading-relaxed text-slate-500">
+              Pratinjau struk untuk pelanggan. Data internal (HPP, laba kotor,
+              dan alokasi batch) tidak ikut dicetak.
+            </p>
+            {settingsLoading && !settings ? (
+              <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
+                <Spinner className="h-5 w-5 text-emerald-700" />
+                Memuat identitas toko...
+              </div>
+            ) : settingsError && !settings ? (
+              <div className="space-y-3">
+                <Alert tone="error">
+                  Gagal memuat identitas toko: {settingsError}
+                </Alert>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  onClick={() => void loadSettings()}
+                >
+                  Coba Lagi
+                </Button>
+              </div>
+            ) : settings ? (
+              <div className="rounded-2xl bg-slate-100/80 p-4 sm:p-6">
+                <OrderReceipt order={selectedOrder} settings={settings} />
+              </div>
+            ) : null}
+          </div>
+        ) : selectedOrder ? (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -354,6 +450,18 @@ export default function AdminOrdersPage() {
                 <Badge tone="slate">
                   {FULFILLMENT_LABELS[selectedOrder.fulfillment_type]}
                 </Badge>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={() => {
+                    setModalError(null);
+                    setConfirmCancel(false);
+                    setModalView('receipt');
+                  }}
+                >
+                  🧾 Cetak Struk
+                </Button>
               </div>
               <div className="text-right text-xs text-slate-500">
                 <p>Dibuat: {formatDateTimeId(selectedOrder.created_at)}</p>
@@ -577,6 +685,12 @@ export default function AdminOrdersPage() {
           </div>
         ) : null}
       </Modal>
+
+      {receiptActive && selectedOrder && settings ? (
+        <ReceiptPrintPortal>
+          <OrderReceipt order={selectedOrder} settings={settings} />
+        </ReceiptPrintPortal>
+      ) : null}
     </div>
   );
 }
