@@ -89,14 +89,11 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      repo.products.list(),
-      repo.stock.availability(),
-      repo.settings.get(),
-    ])
-      .then(([productList, availabilityMap, storeSettings]) => {
+    repo.storefront
+      .get()
+      .then(({ products: activeProducts, availability: availabilityMap, settings: storeSettings }) => {
         if (!active) return;
-        setProducts(productList);
+        setProducts(activeProducts);
         setAvailability(availabilityMap);
         setSettings(storeSettings);
       })

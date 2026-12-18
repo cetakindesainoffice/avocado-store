@@ -693,7 +693,7 @@ export default function AdminSettingsPage() {
             type="button"
             variant="danger"
             onClick={openReset}
-            disabled={DATA_MODE !== 'local'}
+            disabled={false}
           >
             Reset Data Demo
           </Button>

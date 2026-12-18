@@ -101,14 +101,11 @@ export default function CatalogPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      repo.products.list(),
-      repo.stock.availability(),
-      repo.settings.get(),
-    ])
-      .then(([productList, availabilityMap, storeSettings]) => {
+    repo.storefront
+      .get()
+      .then(({ products: activeProducts, availability: availabilityMap, settings: storeSettings }) => {
         if (!active) return;
-        setProducts(productList.filter((product) => product.is_active));
+        setProducts(activeProducts);
         setAvailability(availabilityMap);
         setBanners(
           Array.isArray(storeSettings.banners) ? storeSettings.banners : [],

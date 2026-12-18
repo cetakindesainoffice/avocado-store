@@ -65,8 +65,20 @@ export interface SettingsRepository {
   update(input: SettingsUpdateInput): Promise<StoreSettings>;
 }
 
+export interface StorefrontSnapshot {
+  products: Product[];
+  availability: Record<string, ProductAvailability>;
+  settings: StoreSettings;
+}
+
+/** Data publik yang aman dibaca pelanggan tanpa hak admin. */
+export interface StorefrontRepository {
+  get(): Promise<StorefrontSnapshot>;
+}
+
 export interface AvocadoidRepository {
   auth: AuthRepository;
+  storefront: StorefrontRepository;
   products: ProductRepository;
   stock: StockRepository;
   orders: OrderRepository;

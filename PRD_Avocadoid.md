@@ -3,10 +3,10 @@
 | Metadata | Detail |
 | :--- | :--- |
 | **Nama Produk** | **Avocadoid** (Web App Toko, Stok Anti-Busuk, Konversi Frozen & Pelaporan) |
-| **Versi Dokumen** | v2.2 (Final MVP & Presentasi — Spesifikasi Terkunci + Penyempurnaan Storefront) |
-| **Status** | Disetujui untuk implementasi Tahap 1 (Mode Local) |
+| **Versi Dokumen** | v2.3 (Final MVP & Presentasi + Mode Supabase + Deploy Cloudflare Pages) |
+| **Status** | Disetujui untuk implementasi Tahap 1 (Mode Local) dan Tahap 2 (Mode Supabase + Cloudflare Pages) |
 | **Lingkungan Pengembangan** | Visual Studio Code (VS Code) |
-| **Strategi Data** | **Dual-Mode / Local-First**. Tahap 1 hanya mengimplementasikan mode `local`; antarmuka *repository* disiapkan agar adapter `supabase` dapat ditambahkan pada tahap berikutnya |
+| **Strategi Data** | **Dual-Mode / Local-First**. Mode `local` memakai `localStorage`; mode `supabase` memakai PostgreSQL + Supabase Auth melalui antarmuka *repository* yang sama |
 | **Target Pengguna** | Pelanggan Toko Alpukat & Admin / Pengelola Toko |
 | **Bahasa UI** | Indonesia |
 | **Mata Uang** | Rupiah (IDR), bilangan bulat |
@@ -19,6 +19,7 @@
 | v2.0 | Draft awal MVP & presentasi |
 | v2.1 | Mengunci keputusan: seed relatif tanggal pertama, FEFO, konversi default 2 pack dapat diubah, Nilai Susut berbasis modal, dasar periode laporan, CRUD produk, pengaturan toko, kriteria penerimaan, ruang lingkup Tahap 1 |
 | v2.2 | Penyempurnaan storefront & admin: hapus akses Admin dari halaman pelanggan, banner promo multi-gambar yang dapat diunggah & berganti otomatis, gambar + deskripsi per produk, hapus teks akun demo di login, perbaikan modal detail pesanan yang tidak dapat discroll ke atas, dan periode laporan **rentang tanggal** |
+| v2.3 | Implementasi Tahap 2: mode `supabase` (PostgreSQL JSONB state + RPC atomik + RLS + Supabase Auth email/password untuk admin), seed khusus admin, dan deploy static export ke Cloudflare Pages |
 
 > **Dokumen ini adalah sumber kebenaran (*source of truth*) proyek.** Setiap implementasi wajib mengacu pada PRD ini. Jika ditemukan kebutuhan perubahan di tengah pengerjaan, perbarui PRD terlebih dahulu, baru ubah kode.
 
@@ -51,7 +52,7 @@
 
 **Tidak Termasuk (Out of Scope Tahap 1):**
 
-- Adapter Supabase aktif, SQL migrasi, RLS, Supabase Auth, dan Supabase Storage (disiapkan sebagai Tahap 2; lihat Bagian 7).
+- Adapter Supabase aktif (mode `supabase`), SQL migrasi, RLS, RPC atomik, dan Supabase Auth untuk admin.
 - *Payment gateway* berbayar, verifikasi pembayaran otomatis, atau integrasi bank/QRIS dinamis.
 - Akun/login pelanggan, keranjang lintas perangkat, notifikasi email/WhatsApp.
 - Manajemen pengiriman/kurir, ongkos kirim, atau perhitungan pajak.
@@ -100,7 +101,7 @@
   - `CASH_AT_STORE` — Bayar di Toko
 - **Bukti Pembayaran:**
   - Untuk `TRANSFER` atau `QRIS`, pelanggan **wajib mengunggah bukti transaksi** saat checkout (gambar JPG/PNG/WebP, maksimum 2 MB sebelum kompresi).
-  - Di mode lokal, gambar dikompresi di browser (sisi terpanjang maksimum 1280 px, JPEG kualitas 0,8, target ≤ 500 KB) lalu disimpan sebagai *data URL* pada `payment_proof_url_or_data`. Di mode Supabase nanti, nilai ini berupa URL Supabase Storage.
+  - Di kedua mode, gambar dikompresi di browser (sisi terpanjang maksimum 1280 px, JPEG kualitas 0,8, target ≤ 500 KB) lalu disimpan sebagai *data URL* pada `payment_proof_url_or_data` (di mode Supabase tersimpan di dalam state JSONB; belum memakai Supabase Storage).
   - Untuk `CASH_AT_STORE`, bukti pembayaran tidak diperlukan (nilai `null`).
 - **Kapan Stok Dipotong:**
   - Saat pelanggan checkout, pesanan dibuat dengan status **`PENDING`**, stok **belum dikurangi**, dan **tidak ada reservasi stok**.
@@ -290,14 +291,14 @@ Semua halaman di bawah `/admin` kecuali login berada dalam layout terproteksi de
 
 - **Stack Utama:** **Next.js (App Router) + TypeScript + Tailwind CSS**, dikembangkan di **VS Code** tanpa biaya langganan.
 - **Pustaka Wajib:** `xlsx` (SheetJS) untuk Excel, `jspdf` + `jspdf-autotable` untuk PDF, dan `vitest` untuk unit test domain.
-- **Pustaka Tahap 2:** `@supabase/supabase-js` (belum diaktifkan pada Tahap 1).
+- **Pustaka Tahap 2:** `@supabase/supabase-js` (mode `supabase`) dan `wrangler` (deploy Cloudflare Pages).
 - **Ekspor Excel & PDF di Frontend/App:**
   - Excel (`.xlsx`): disusun client-side dengan header, kolom angka/rupiah, dan ringkasan rapi (lihat 2.6).
   - PDF (`.pdf`) & Print: `jspdf` + `jspdf-autotable` dan CSS `@media print`.
 - **Pemisahan Lapisan Data (*Repository Pattern*):**
   - **Mode Presentasi (`NEXT_PUBLIC_DATA_MODE=local`, default):** data disimpan di `localStorage` browser dengan kunci berversi (mis. `avocadoid:v1:db`) dan seed data awal. Berjalan penuh tanpa internet/database online. Kuota/error penyimpanan ditangani dengan pesan yang jelas.
-  - **Mode Produksi Online (`NEXT_PUBLIC_DATA_MODE=supabase`, Tahap 2):** memakai Supabase (PostgreSQL, Auth, Storage). Antarmuka repository yang sama diimplementasikan ulang tanpa mengubah komponen UI maupun logika domain.
-  - Bila env di-set ke `supabase` namun adapter belum tersedia pada Tahap 1, aplikasi menampilkan pesan bahwa mode tersebut belum diimplementasikan (tidak crash tanpa penjelasan).
+  - **Mode Produksi Online (`NEXT_PUBLIC_DATA_MODE=supabase`):** memakai Supabase PostgreSQL dan Supabase Auth. Antarmuka repository yang sama diimplementasikan ulang tanpa mengubah komponen UI maupun logika domain. Tabel `avocadoid_state` (JSONB + `version`) menyimpan state toko; akses tabel langsung ditutup RLS dan seluruh akses melalui RPC. RPC publik hanya membuka katalog aktif, pencarian satu pesanan berdasarkan kode, dan pembuatan pesanan `PENDING` dengan validasi harga/stok di server. RPC admin mensyaratkan Supabase Auth + keanggotaan `avocadoid_admins`, dan mutasi disimpan atomik dengan *optimistic locking*.
+  - **Hosting:** build static export (`NEXT_STATIC_EXPORT=1`) ke `out/` lalu deploy ke Cloudflare Pages (`avocado-store`). Env `NEXT_PUBLIC_*` di-*inline* saat build.
 - **Struktur Folder yang Disarankan:**
   - `app/` — rute pelanggan & admin (route group).
   - `components/` — komponen UI bersama (layout admin, form, tabel, dialog, dll.).
@@ -447,10 +448,11 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 6. **Modul Laporan & Ekspor:** Laporan harian/bulanan/tahunan/rentang tanggal, pemisahan Nilai Susut, tombol Print, Export Excel, Export PDF.
 7. **Verifikasi & Dokumentasi:** Jalankan unit test, `tsc --noEmit`, `npm run build`, smoke test alur utama; tulis README (cara jalan, kredensial default, env, aturan bisnis, batasan mode local).
 
-**Tahap 2 — Migrasi ke Supabase (setelah Tahap 1 selesai):**
+**Tahap 2 — Mode Supabase & Deploy Cloudflare Pages (selesai):**
 
-8. Buat proyek Supabase gratis, jalankan skrip SQL tabel Bagian 5 (termasuk `order_item_allocations`, `settings`, RLS), aktifkan Supabase Auth untuk admin, dan bucket Storage untuk bukti bayar.
-9. Implementasikan adapter `supabase` untuk antarmuka repository yang sama, uji alur end-to-end, lalu aktifkan `NEXT_PUBLIC_DATA_MODE=supabase`.
+8. Buat proyek Supabase, jalankan `supabase/migrations/0001_avocadoid.sql` (tabel `avocadoid_state` JSONB, `avocadoid_admins`, RLS, RPC publik/admin), dan buat akun admin di Supabase Auth yang didaftarkan ke `avocadoid_admins`.
+9. Implementasikan `SupabaseRepository` untuk antarmuka repository yang sama (`auth`, `storefront`, produk, stok, pesanan, laporan, pengaturan, reset demo), dengan RPC publik terbatas, RPC admin *optimistic locking*, dan seed hanya oleh admin.
+10. Aktifkan `NEXT_PUBLIC_DATA_MODE=supabase` melalui `.env.local`, build static export (`npm run build:cloudflare`), deploy ke Cloudflare Pages (`npm run deploy:cloudflare`), lalu verifikasi login admin, katalog, checkout, status, panel admin, laporan, dan ekspor.
 
 ---
 
@@ -473,6 +475,15 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 - [ ] Unit test domain lulus, `tsc --noEmit` bersih, dan `npm run build` berhasil.
 - [ ] UI berbahasa Indonesia, responsif, dan format Rupiah/tanggal sesuai `id-ID`.
 
+**Tambahan Kriteria Penerimaan Tahap 2 (Mode Supabase + Cloudflare Pages):**
+
+- [ ] Migrasi `supabase/migrations/0001_avocadoid.sql` berjalan bersih; akses langsung tabel ditutup RLS; hanya RPC yang dapat diakses.
+- [ ] Pelanggan anonim hanya dapat membaca katalog aktif/pengaturan, mencari pesanan berdasarkan kode, dan membuat pesanan `PENDING` (harga/stok divalidasi di server) tanpa akses ke data admin.
+- [ ] Login admin memakai Supabase Auth email/password dan hanya akun di `avocadoid_admins` yang diterima; tidak ada password admin di bundle frontend.
+- [ ] Mutasi admin tersimpan atomik dengan *optimistic locking*; bentrok versi ditangani dengan mengulang dari state terbaru.
+- [ ] Seed awal hanya dapat dipicu admin saat state kosong; pengunjung publik tidak dapat melakukan bootstrap.
+- [ ] Static export Cloudflare Pages (`out/`) memuat seluruh rute, login admin, katalog, checkout, status, panel admin, laporan, dan ekspor dengan data dari Supabase.
+
 ---
 
 ## 9. Risiko & Catatan Implementasi
@@ -482,4 +493,4 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 - **Konsistensi tanggal:** gunakan helper terpusat untuk "hari ini WIB" (`YYYY-MM-DD`) dan batas periode; hindari `new Date()` langsung di komponen.
 - **Pustaka ekspor:** `xlsx`, `jspdf`, dan `jspdf-autotable` dijalankan di client; muat secara dinamis saat tombol ekspor ditekan agar halaman tetap ringan.
 - **Seed relatif:** jangan menyimpan tanggal absolut di kode seed; selalu hitung dari D. Gunakan Reset Data Demo bila ingin menyegarkan data presentasi.
-- **Supabase ditunda:** jangan membuat adapter setengah jadi yang mengganggu mode local; cukup pastikan antarmuka repository dan model data konsisten dengan Bagian 5.
+- **Supabase — batasan implementasi:** mode `supabase` menyimpan seluruh state pada satu baris JSONB (termasuk gambar sebagai data URL) dan membaca/menulis state penuh untuk operasi admin; sesuai skala MVP satu toko. Untuk data besar di masa depan, normalisasi tabel/Storage dapat ditambahkan di belakang antarmuka repository.

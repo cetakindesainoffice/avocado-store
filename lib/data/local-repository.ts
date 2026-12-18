@@ -46,6 +46,7 @@ import type {
   ReportRepository,
   SettingsRepository,
   StockRepository,
+  StorefrontRepository,
 } from './repository';
 
 const DB_KEY = 'avocadoid:v1:db';
@@ -89,6 +90,7 @@ function expectedCredentials(): { username: string; password: string } {
 
 export class LocalRepository implements AvocadoidRepository {
   auth: AuthRepository;
+  storefront: StorefrontRepository;
   products: ProductRepository;
   stock: StockRepository;
   orders: OrderRepository;
@@ -137,6 +139,17 @@ export class LocalRepository implements AvocadoidRepository {
           storage.removeItem(SESSION_KEY);
           return null;
         }
+      },
+    };
+
+    this.storefront = {
+      get: async () => {
+        const db = this.loadDb();
+        return {
+          products: db.products.filter((product) => product.is_active),
+          availability: computeAvailability(db, todayWib()),
+          settings: { ...db.settings },
+        };
       },
     };
 

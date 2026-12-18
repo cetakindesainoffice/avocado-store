@@ -14,7 +14,7 @@ import {
   inputClass,
   labelClass,
 } from '@/components/ui';
-import { getRepository } from '@/lib/data';
+import { DATA_MODE, getRepository } from '@/lib/data';
 import { getErrorMessage } from '@/lib/domain/errors';
 
 function LoginContent() {
@@ -60,7 +60,11 @@ function LoginContent() {
     event.preventDefault();
     setError(null);
     if (!username.trim() || !password) {
-      setError('Username dan password wajib diisi.');
+      setError(
+        DATA_MODE === 'supabase'
+          ? 'Email dan password admin wajib diisi.'
+          : 'Username dan password wajib diisi.',
+      );
       return;
     }
     setSubmitting(true);
@@ -122,14 +126,18 @@ function LoginContent() {
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label htmlFor="admin-username" className={labelClass}>
-                Username
+                {DATA_MODE === 'supabase' ? 'Email Admin' : 'Username'}
               </label>
               <input
                 id="admin-username"
-                type="text"
+                type={DATA_MODE === 'supabase' ? 'email' : 'text'}
                 autoComplete="username"
                 className={inputClass}
-                placeholder="Masukkan username admin"
+                placeholder={
+                  DATA_MODE === 'supabase'
+                    ? 'admin@tokoanda.com'
+                    : 'Masukkan username admin'
+                }
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
               />

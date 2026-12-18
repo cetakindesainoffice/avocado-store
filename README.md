@@ -2,7 +2,7 @@
 
 Aplikasi web toko alpukat untuk mengelola **katalog & checkout pelanggan**, **stok *perishable* anti-busuk**, **konversi alpukat segar menjadi frozen 500 g**, **antrean konfirmasi pembayaran**, serta **laporan penjualan, susut, konversi, dan stok** dengan ekspor Excel/PDF dan tampilan siap cetak.
 
-Implementasi **Tahap 1 (MVP — Mode `local`)** sesuai `PRD_Avocadoid.md` v2.2. Seluruh data tersimpan di `localStorage` browser sehingga aplikasi berjalan penuh tanpa internet maupun database online.
+Implementasi **Tahap 1 (MVP — mode `local`)** dan **Tahap 2 (mode `supabase` + deploy Cloudflare Pages)** sesuai `PRD_Avocadoid.md` v2.3. Mode `local` menyimpan seluruh data di `localStorage` browser tanpa internet; mode `supabase` menyimpan data di PostgreSQL Supabase, memakai Supabase Auth untuk admin, dan siap di-deploy sebagai situs statis Cloudflare Pages.
 
 ---
 
@@ -17,13 +17,16 @@ Implementasi **Tahap 1 (MVP — Mode `local`)** sesuai `PRD_Avocadoid.md` v2.2. 
 | Ekspor PDF | `jspdf` + `jspdf-autotable` |
 | Unit test | `vitest` |
 | Data (Tahap 1) | `localStorage` (mode `local`) melalui *repository pattern* |
+| Data (Tahap 2) | Supabase PostgreSQL + Auth via `@supabase/supabase-js` (mode `supabase`) |
+| Hosting | Cloudflare Pages (static export Next.js) + Wrangler |
 
 ---
 
 ## 2. Prasyarat & Menjalankan Aplikasi
 
 - **Node.js** 20.9 atau lebih baru (proyek diuji pada Node 26) dan **npm**.
-- Tidak memerlukan akun/koneksi database untuk mode `local`.
+- Mode `local` tidak memerlukan akun/koneksi database.
+- Mode `supabase` memerlukan proyek Supabase (lihat [`supabase/README.md`](supabase/README.md)); deploy memerlukan akun Cloudflare dan Wrangler yang sudah login.
 
 ```bash
 # 1. Pasang dependensi
@@ -33,7 +36,7 @@ npm install
 #    Windows PowerShell: Copy-Item .env.example .env.local
 cp .env.example .env.local
 
-# 3. Jalankan mode pengembangan
+# 3. Jalankan mode pengembangan (default: local)
 npm run dev
 # buka http://localhost:3000
 
@@ -42,38 +45,42 @@ npm run build
 npm run start
 ```
 
-> Aplikasi memerlukan browser dengan JavaScript aktif (data & ekspor berjalan di sisi klien).
+> Aplikasi memerlukan browser dengan JavaScript aktif (data & ekspor berjalan di sisi klien). Untuk mode `supabase`, ikuti langkah skema, akun admin, dan `.env.local` di [`supabase/README.md`](supabase/README.md).
 
-### Kredensial Admin Default
+### Kredensial Admin Default (Mode Local)
 
 | Field | Nilai default | Sumber |
 | :--- | :--- | :--- |
 | Username | `admin` | `NEXT_PUBLIC_ADMIN_USERNAME` |
 | Password | `avocadoid123` | `NEXT_PUBLIC_ADMIN_PASSWORD` |
 
-Login admin: buka **`/admin/login`** (atau `/admin` yang akan otomatis diarahkan ke form login). Form login tidak menampilkan teks akun demo. Halaman pelanggan tidak menampilkan tombol/tautan Admin. Setelah login, sesi disimpan di `localStorage` dan tombol **Logout** tersedia di sidebar/header admin.
+Login admin: buka **`/admin/login`** (atau `/admin` yang akan otomatis diarahkan ke form login). Form login tidak menampilkan teks akun demo. Halaman pelanggan tidak menampilkan tombol/tautan Admin. Setelah login, sesi disimpan dan tombol **Logout** tersedia di sidebar/header admin.
 
-> ⚠️ **Catatan keamanan:** kredensial statis lewat env `NEXT_PUBLIC_*` hanya untuk demo/presentasi lokal dan **bukan keamanan produksi**. Tahap 2 akan memakai Supabase Auth.
+Pada **mode `supabase`**, form login meminta **email dan password akun Supabase Auth** yang terdaftar di tabel `avocadoid_admins`. Tidak ada password admin di kode frontend.
+
+> ⚠️ **Catatan keamanan:** kredensial statis lewat env `NEXT_PUBLIC_*` hanya untuk demo/presentasi lokal dan **bukan keamanan produksi**. Gunakan mode `supabase` untuk produksi.
 
 ### Variabel Environment
 
 | Variabel | Default | Keterangan |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_DATA_MODE` | `local` | Mode data. Nilai `supabase` belum diimplementasikan pada Tahap 1 dan akan menampilkan pesan yang jelas (bukan crash). |
+| `NEXT_PUBLIC_DATA_MODE` | `local` | `local` (localStorage) atau `supabase` (online). |
 | `NEXT_PUBLIC_ADMIN_USERNAME` | `admin` | Username admin mode lokal. |
 | `NEXT_PUBLIC_ADMIN_PASSWORD` | `avocadoid123` | Password admin mode lokal. |
-| `NEXT_PUBLIC_SUPABASE_URL` | — | Disiapkan untuk Tahap 2 (belum dipakai). |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — | Disiapkan untuk Tahap 2 (belum dipakai). |
+| `NEXT_PUBLIC_SUPABASE_URL` | — | Wajib mode `supabase`: Project URL Supabase. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | — | Wajib mode `supabase`: anon/public key Supabase. |
 
-Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm run dev` / `npm run build`** setelah mengubahnya.
+Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm run dev` / `npm run build`** setelah mengubahnya. Jangan pernah menaruh `service_role` key di env `NEXT_PUBLIC_*`.
 
 ### Skrip npm
 
 | Skrip | Fungsi |
 | :--- | :--- |
 | `npm run dev` | Menjalankan server pengembangan Next.js. |
-| `npm run build` | Build produksi. |
-| `npm run start` | Menjalankan hasil build produksi. |
+| `npm run build` | Build produksi Next.js (server/standar). |
+| `npm run build:cloudflare` | Build static export ke folder `out/` untuk Cloudflare Pages. |
+| `npm run deploy:cloudflare` | Build static export lalu deploy ke Cloudflare Pages (`avocado-store`). |
+| `npm run start` | Menjalankan hasil build produksi Next.js. |
 | `npm run typecheck` | Pemeriksaan tipe (`tsc --noEmit`). |
 | `npm run test` | Menjalankan seluruh unit test Vitest sekali jalan. |
 | `npm run test:watch` | Menjalankan Vitest dalam mode watch. |
@@ -222,18 +229,28 @@ lib/
   data/
     repository.ts                    # Antarmuka repository (kontrak dual-mode)
     local-repository.ts              # Adapter localStorage + seed + resetDemo
-    index.ts                         # Pemilih mode (local | supabase stub)
+    supabase-repository.ts           # Adapter Supabase (Auth + RPC + optimistic lock)
+    index.ts                         # Pemilih mode (local | supabase)
   export/excel.ts, export/pdf.ts     # Pembuat berkas .xlsx & .pdf (dynamic import di UI)
   seed.ts                            # Data awal relatif terhadap hari ini
   image.ts                           # Validasi & kompresi gambar unggahan
+supabase/
+  migrations/0001_avocadoid.sql      # Tabel state/admin, RLS, fungsi RPC, hak akses
+  README.md                          # Langkah setup proyek, admin, env
+scripts/build-cloudflare.mjs         # Build static export ke out/
+wrangler.jsonc                       # Konfigurasi Cloudflare Pages (avocado-store)
 tests/                               # Unit test Vitest (domain, laporan, seed, repository, gambar)
 PRD_Avocadoid.md                     # Sumber kebenaran spesifikasi
 ```
 
 ### Dual-Mode Repository
-- Semua komponen UI mengakses data melalui `getRepository(): AvocadoidRepository` (`auth`, `products`, `stock`, `orders`, `reports`, `settings`, `resetDemo`) — **tidak ada akses `localStorage` langsung di komponen UI atau logika domain** (kecuali `CartProvider` untuk keranjang, sesuai PRD).
+- Semua komponen UI mengakses data melalui `getRepository(): AvocadoidRepository` (`auth`, `storefront`, `products`, `stock`, `orders`, `reports`, `settings`, `resetDemo`) — **tidak ada akses `localStorage` langsung di komponen UI atau logika domain** (kecuali `CartProvider` untuk keranjang, sesuai PRD).
 - **Mode `local` (default):** `LocalRepository` membaca/menulis JSON di `localStorage`, menormalkan status batch kedaluwarsa, dan menjalankan operasi domain murni pada salinan basis data sebelum menyimpan (gagal validasi = tidak ada perubahan data).
-- **Mode `supabase` (Tahap 2, belum diimplementasikan):** `getRepository()` mengembalikan stub yang menolak setiap operasi dengan pesan: *"Mode data "supabase" belum diimplementasikan pada Tahap 1. Gunakan NEXT_PUBLIC_DATA_MODE=local untuk menjalankan aplikasi."* Antarmuka `AvocadoidRepository` dan model data sudah konsisten dengan skema PRD Bagian 5 sehingga adapter Supabase dapat ditambahkan tanpa mengubah UI maupun logika domain.
+- **Mode `supabase`:** `SupabaseRepository` memakai Supabase Auth untuk login admin dan RPC PostgreSQL untuk data:
+  - `avocadoid_public_catalog`, `avocadoid_public_order`, `avocadoid_create_order` melayani pelanggan tanpa membuka seluruh basis data. Pembuatan pesanan menghitung harga/ketersediaan di server dan selalu `PENDING` tanpa memotong stok.
+  - `avocadoid_admin_state` dan `avocadoid_admin_apply` hanya untuk admin terautentikasi yang terdaftar di `avocadoid_admins`. Operasi domain tetap dijalankan di client lalu disimpan atomik dengan *optimistic locking* (`version`); bila bentrok, mutasi diulang dari state terbaru.
+  - `avocadoid_bootstrap` hanya dapat dipanggil admin untuk mengisi seed saat state masih kosong. Tabel memakai RLS dan akses langsung dicabut.
+  - Data disimpan sebagai satu baris JSONB (`avocadoid_state`) berisi model data lengkap; gambar tetap berupa data URL di dalam JSON. Detail setup ada di [`supabase/README.md`](supabase/README.md).
 
 ### Model Data (ringkas)
 - `products`, `stock_batches`, `frozen_conversions` (termasuk `output_batch_id`), `orders`, `order_items`, `order_item_allocations` (audit FEFO per item: `batch_id`, `qty`, `unit_cost`), `waste_logs`, `settings`, serta metadata lokal (`schema_version`, `seeded_at`).
@@ -263,26 +280,42 @@ Verifikasi tambahan **end-to-end di Chrome headless** terhadap build produksi ya
 
 ---
 
-## 8. Batasan Tahap 1 (Mode Local)
+## 8. Deploy ke Cloudflare Pages + Supabase
 
-- **Penyimpanan per browser/perangkat:** data hanya tersimpan di `localStorage` browser yang dipakai, tidak tersinkron antar perangkat atau pengguna. Kuota `localStorage` umumnya ±5 MB; bukti bayar, gambar produk, dan banner sudah dikompresi (target ≤ 500 KB per gambar), jumlah banner dibatasi maks. 6, dan error kuota ditangani dengan pesan yang jelas.
-- **Keamanan lokal:** login admin memakai kredensial statis dari env `NEXT_PUBLIC_*`; siapa pun yang memiliki akses ke browser/DevTools dapat membaca data. Hanya untuk demo/presentasi, bukan untuk produksi.
+1. Siapkan proyek Supabase, jalankan migrasi SQL, buat akun admin di Supabase Auth, dan daftarkan ke `avocadoid_admins` (lihat [`supabase/README.md`](supabase/README.md)).
+2. Isi `.env.local` dengan `NEXT_PUBLIC_DATA_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, dan `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Login Wrangler sekali di mesin build: `npx wrangler login`.
+4. Deploy: `npm run deploy:cloudflare` (menjalankan `next build` dengan `NEXT_STATIC_EXPORT=1` ke `out/`, lalu `wrangler pages deploy out --project-name avocado-store --branch main`).
+
+Konfigurasi proyek Cloudflare Pages ada di `wrangler.jsonc` (`pages_build_output_dir: ./out`). Build static export menulis rute sebagai berkas statis (`/admin/login` → `admin/login.html`, dst.) dan seluruh env `NEXT_PUBLIC_*` di-*inline* saat build, jadi setiap perubahan env harus diikuti build + deploy ulang. Setelah deploy pertama, buka `/admin/login` dengan akun admin untuk memicu inisialisasi seed.
+
+---
+
+## 9. Batasan & Catatan Implementasi
+
+- **Mode `local` — penyimpanan per browser/perangkat:** data hanya tersimpan di `localStorage` browser yang dipakai, tidak tersinkron antar perangkat atau pengguna. Kuota `localStorage` umumnya ±5 MB; bukti bayar, gambar produk, dan banner sudah dikompresi (target ≤ 500 KB per gambar), jumlah banner dibatasi maks. 6, dan error kuota ditangani dengan pesan yang jelas.
+- **Mode `local` — keamanan:** login admin memakai kredensial statis dari env `NEXT_PUBLIC_*`; siapa pun yang memiliki akses ke browser/DevTools dapat membaca data. Hanya untuk demo/presentasi, bukan untuk produksi.
+- **Mode `supabase` — penyimpanan JSONB:** seluruh state toko berada pada satu baris `avocadoid_state.data` (JSONB), termasuk gambar sebagai data URL. Cocok untuk satu toko dan volume MVP, tetapi setiap operasi admin membaca/menulis seluruh state; untuk data besar di masa depan pertimbangkan normalisasi tabel/Storage.
+- **Mode `supabase` — konkurensi:** mutasi admin memakai *optimistic locking* (`version`) dan mengulang hingga 6 kali saat bentrok. Checkout publik divalidasi dan disimpan atomik di server; konfirmasi/pembatalan tetap melalui admin.
+- **Mode `supabase` — bootstrap:** seed hanya dapat dipicu admin yang sudah login. Sebelum admin pertama login, halaman publik menampilkan pesan bahwa toko belum diinisialisasi.
 - **Bukan sistem pembayaran:** tidak ada *payment gateway*, verifikasi transaksi bank/QRIS otomatis, atau integrasi pengiriman. Bukti bayar hanya diperiksa manual oleh admin. Gambar QRIS awal adalah placeholder offline.
-- **Adapter Supabase belum tersedia:** mode `supabase`, Supabase Auth, Storage, dan RLS baru direncanakan untuk Tahap 2.
-- **Fitur di luar lingkup:** akun pelanggan, keranjang lintas perangkat, notifikasi email/WhatsApp, manajemen kurir/ongkos kirim, pajak, multi-admin/role, audit log terperinci, integrasi akuntansi.
+- **Fitur di luar lingkup:** akun pelanggan, keranjang lintas perangkat, notifikasi email/WhatsApp, manajemen kurir/ongkos kirim, pajak, multi-admin/role terperinci, audit log terperinci, integrasi akuntansi.
 - **Ekspor & pembuatan berkas berjalan di browser (client-side):** Excel/PDF dibuat saat tombol ekspor ditekan melalui *dynamic import* agar halaman tetap ringan. Penebalan header Excel ditulis sebagai *best-effort* karena edisi komunitas SheetJS tidak menulis *style* sel; konten, lebar kolom, dan format angka `#,##0` tetap dihasilkan. Tampilan cetak mengikuti pengaturan cetak browser.
 - **Tanggal "hari ini" mengikuti jam perangkat:** batas periode dan status kedaluwarsa dihitung dengan konversi WIB (UTC+7) dari jam sistem; pastikan jam perangkat akurat.
 - **Data lokal bersifat per-browser:** membersihkan data situs/`localStorage` akan menghapus semua data dan memicu seed baru saat aplikasi dibuka kembali.
 
 ---
 
-## 9. Pemecahan Masalah Singkat
+## 10. Pemecahan Masalah Singkat
 
 | Gejala | Tindakan |
 | :--- | :--- |
-| Ingin memulai ulang data demo | Login admin → **Pengaturan** → **Reset Data Demo** (seluruh data lokal dihapus dan diisi seed relatif hari ini; sesi login admin dipertahankan, keranjang pelanggan dikosongkan). |
+| Ingin memulai ulang data demo (mode local) | Login admin → **Pengaturan** → **Reset Data Demo** (seluruh data lokal dihapus dan diisi seed relatif hari ini; sesi login admin dipertahankan, keranjang pelanggan dikosongkan). |
 | Pesan "Data lokal tidak dapat dibaca karena rusak" / "Format data lokal tidak dikenali" | Buka `/admin/pengaturan` lalu jalankan **Reset Data Demo** melalui konfirmasi. |
 | Pesan gagal menyimpan karena kuota penuh | Kurangi ukuran bukti bayar, atau gunakan **Reset Data Demo** untuk membersihkan data. |
-| Perubahan `.env.local` tidak terbaca | Hentikan lalu jalankan ulang `npm run dev` (atau `npm run build && npm run start`). |
-| Mode data salah | Pastikan `NEXT_PUBLIC_DATA_MODE=local` di `.env.local`. |
+| Perubahan `.env.local` tidak terbaca | Hentikan lalu jalankan ulang `npm run dev` (atau `npm run build && npm run start` / deploy ulang Cloudflare). |
+| Mode data salah | Pastikan `NEXT_PUBLIC_DATA_MODE=local` atau `supabase` di `.env.local` sesuai kebutuhan. |
+| Mode Supabase: "Toko belum diinisialisasi" | Login admin ke `/admin/login` terlebih dahulu agar seed awal dibuat. |
+| Mode Supabase: gagal memuat / fungsi RPC tidak ditemukan | Pastikan seluruh isi `supabase/migrations/0001_avocadoid.sql` sudah dijalankan di SQL Editor. |
+| Mode Supabase: login ditolak "Akun ini bukan admin toko" | Daftarkan UUID user Supabase Auth ke tabel `public.avocadoid_admins` (lihat `supabase/README.md`). |
 | Bantuan aturan bisnis | Lihat `PRD_Avocadoid.md` (sumber kebenaran) dan Bagian 4 README ini. |
