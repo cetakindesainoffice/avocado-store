@@ -26,6 +26,64 @@ import type {
   StoreBanner,
 } from '@/lib/domain/types';
 
+type CategoryFilter = 'ALL' | 'FRESH_KG' | 'FROZEN_500G';
+
+const CATEGORY_FILTERS: Array<{ value: CategoryFilter; label: string }> = [
+  { value: 'ALL', label: 'Semua' },
+  { value: 'FRESH_KG', label: 'Segar (kg)' },
+  { value: 'FROZEN_500G', label: 'Frozen 500g' },
+];
+
+const FEATURES = [
+  {
+    icon: '🌿',
+    title: 'Dipilih per batch',
+    text: 'Setiap stok punya tanggal kesegaran sendiri. Batch terdekat ditampilkan jujur di katalog.',
+  },
+  {
+    icon: '❄️',
+    title: 'Frozen siap olah',
+    text: 'Alpukat matang dibekukan dalam pack 500 g agar lebih awet dan praktis untuk stok dapur.',
+  },
+  {
+    icon: '🧾',
+    title: 'Bukti bayar terverifikasi',
+    text: 'Transfer bank atau QRIS dengan unggah bukti. Admin memverifikasi sebelum stok dipotong.',
+  },
+  {
+    icon: '⚖️',
+    title: 'Jumlah bulat & transparan',
+    text: 'Segar dihitung per kg, frozen per pack 500 g. Tidak ada jumlah desimal atau biaya tersembunyi.',
+  },
+];
+
+const STEPS = [
+  {
+    number: '01',
+    icon: '🛒',
+    title: 'Pilih produk',
+    text: 'Tentukan alpukat segar atau frozen dan masukkan jumlah bulat sesuai stok.',
+  },
+  {
+    number: '02',
+    icon: '📝',
+    title: 'Checkout & bukti',
+    text: 'Isi data pemesan, pilih Transfer, QRIS, atau Bayar di Toko, lalu unggah bukti bila perlu.',
+  },
+  {
+    number: '03',
+    icon: '✅',
+    title: 'Verifikasi admin',
+    text: 'Admin memeriksa pesanan dan bukti bayar. Stok baru dipotong setelah dikonfirmasi.',
+  },
+  {
+    number: '04',
+    icon: '🥑',
+    title: 'Terima / ambil',
+    text: 'Ambil pesanan di toko atau tunggu diantar sesuai metode pemenuhan yang dipilih.',
+  },
+];
+
 function QtyControl({
   qty,
   max,
@@ -39,17 +97,14 @@ function QtyControl({
   onDecrementToZero?: () => void;
   size?: 'sm' | 'md';
 }) {
-  const btn =
-    size === 'sm'
-      ? 'h-8 w-8 text-base'
-      : 'h-9 w-9 text-lg';
+  const btn = size === 'sm' ? 'h-8 w-8 text-base' : 'h-9 w-9 text-lg';
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+    <div className="inline-flex items-center gap-1 rounded-full border border-mint-border bg-mint/70 p-1">
       <button
         type="button"
         aria-label="Kurangi jumlah"
         className={cn(
-          'inline-flex items-center justify-center rounded-lg bg-white font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40',
+          'inline-flex items-center justify-center rounded-full bg-white font-bold text-forest shadow-sm ring-1 ring-mint-border transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-40',
           btn,
         )}
         onClick={() => {
@@ -65,7 +120,7 @@ function QtyControl({
       </button>
       <span
         className={cn(
-          'min-w-8 text-center font-bold tabular-nums text-slate-800',
+          'min-w-8 text-center font-bold tabular-nums text-forest',
           size === 'sm' ? 'text-sm' : 'text-base',
         )}
       >
@@ -75,7 +130,7 @@ function QtyControl({
         type="button"
         aria-label="Tambah jumlah"
         className={cn(
-          'inline-flex items-center justify-center rounded-lg bg-white font-bold text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40',
+          'inline-flex items-center justify-center rounded-full bg-white font-bold text-forest shadow-sm ring-1 ring-mint-border transition hover:bg-mint disabled:cursor-not-allowed disabled:opacity-40',
           btn,
         )}
         onClick={() => onChange(qty + 1)}
@@ -96,6 +151,7 @@ export default function CatalogPage() {
   >({});
   const [banners, setBanners] = useState<StoreBanner[]>([]);
   const [bannerIndex, setBannerIndex] = useState(0);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,14 +159,22 @@ export default function CatalogPage() {
     let active = true;
     repo.storefront
       .get()
-      .then(({ products: activeProducts, availability: availabilityMap, settings: storeSettings }) => {
-        if (!active) return;
-        setProducts(activeProducts);
-        setAvailability(availabilityMap);
-        setBanners(
-          Array.isArray(storeSettings.banners) ? storeSettings.banners : [],
-        );
-      })
+      .then(
+        ({
+          products: activeProducts,
+          availability: availabilityMap,
+          settings: storeSettings,
+        }) => {
+          if (!active) return;
+          setProducts(activeProducts);
+          setAvailability(availabilityMap);
+          setBanners(
+            Array.isArray(storeSettings.banners)
+              ? storeSettings.banners.slice(0, 6)
+              : [],
+          );
+        },
+      )
       .catch((err) => {
         if (active) setError(getErrorMessage(err));
       })
@@ -176,173 +240,385 @@ export default function CatalogPage() {
     .filter((p) => p.category === 'FROZEN_500G')
     .reduce((sum, p) => sum + (availability[p.id]?.sellable_qty ?? 0), 0);
 
+  const filteredProducts = useMemo(
+    () =>
+      categoryFilter === 'ALL'
+        ? products
+        : products.filter((product) => product.category === categoryFilter),
+    [products, categoryFilter],
+  );
+
   const qtyInCart = (productId: string) =>
     items.find((line) => line.product_id === productId)?.qty ?? 0;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      {/* Banner promo (carousel) atau hero bawaan */}
-      {activeBanner ? (
-        <section
-          className="relative overflow-hidden rounded-3xl bg-emerald-950 shadow-xl shadow-emerald-900/10"
-          aria-label="Banner promo toko"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={activeBanner.id}
-            src={activeBanner.image_data}
-            alt={`Banner promo ${bannerIndex + 1} dari ${banners.length}`}
-            className="block h-auto max-h-[220px] w-full object-cover sm:max-h-[340px] lg:max-h-[420px]"
-          />
-          {banners.length > 1 ? (
-            <>
-              <button
-                type="button"
-                aria-label="Banner sebelumnya"
-                onClick={() =>
-                  setBannerIndex(
-                    (current) => (current - 1 + banners.length) % banners.length,
-                  )
-                }
-                className="absolute left-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-900/45 text-lg font-bold text-white backdrop-blur transition hover:bg-slate-900/65"
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                aria-label="Banner berikutnya"
-                onClick={() =>
-                  setBannerIndex((current) => (current + 1) % banners.length)
-                }
-                className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-900/45 text-lg font-bold text-white backdrop-blur transition hover:bg-slate-900/65"
-              >
-                ›
-              </button>
-              <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
-                {banners.map((banner, index) => (
-                  <button
-                    key={banner.id}
-                    type="button"
-                    aria-label={`Tampilkan banner ${index + 1}`}
-                    aria-current={
-                      index === bannerIndex % banners.length ? 'true' : undefined
-                    }
-                    onClick={() => setBannerIndex(index)}
-                    className={cn(
-                      'h-2 rounded-full transition-all',
-                      index === bannerIndex % banners.length
-                        ? 'w-6 bg-white'
-                        : 'w-2 bg-white/55 hover:bg-white/80',
-                    )}
-                  />
-                ))}
-              </div>
-            </>
-          ) : null}
-        </section>
-      ) : (
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-lime-800 px-6 py-10 text-white shadow-xl shadow-emerald-900/10 sm:px-10 sm:py-12">
-        <div className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-lime-300/20 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-24 h-52 w-52 rounded-full bg-emerald-300/10 blur-2xl" />
-        <div className="relative max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-lime-100 ring-1 ring-inset ring-white/15">
-            🥑 Stok Anti-Busuk · Konversi Frozen · Laporan Rapi
-          </span>
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-            Alpukat segar terkurasi, stok selalu terkendali.
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-emerald-50/90 sm:text-base">
-            Pesan alpukat segar per kilogram atau alpukat frozen 500 g praktis.
-            Setiap batch dipantau tanggal kesegarannya agar tidak terbuang sia-sia.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a
-              href="#katalog"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-emerald-900 shadow-sm transition hover:bg-lime-50"
-            >
-              Lihat Katalog
-              <span aria-hidden="true">↓</span>
-            </a>
-            <Link
-              href="/status"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-950/30 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/20 transition hover:bg-emerald-950/50"
-            >
-              Cek Status Pesanan
-            </Link>
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+      {/* Hero split bento */}
+      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
+        <div className="relative isolate overflow-hidden rounded-[2rem] bg-forest px-6 py-9 text-white shadow-[0_28px_70px_-34px_rgba(27,67,50,0.65)] sm:px-9 sm:py-11 lg:px-10 lg:py-12">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-leaf/25 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-24 right-16 h-56 w-56 rounded-full bg-lime-300/10 blur-2xl" />
+          <div className="pointer-events-none absolute bottom-6 right-8 hidden select-none text-[9rem] opacity-[0.06] sm:block">
+            🥑
           </div>
-          {!loading && !error ? (
-            <div className="mt-7 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-              <div>
-                <span className="font-bold text-white">{totalFresh} kg</span>
-                <span className="ml-1.5 text-emerald-100/80">
-                  alpukat segar tersedia
-                </span>
+
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-mint ring-1 ring-inset ring-white/15">
+              <span className="h-1.5 w-1.5 rounded-full bg-lime-300" />
+              Alpukat segar &amp; frozen 500 g
+            </span>
+            <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
+              Alpukat segar pilihan, dari kebun ke dapur Anda.
+            </h1>
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-mint/80 sm:text-base">
+              Pesan alpukat segar per kilogram atau frozen 500 g yang praktis.
+              Setiap batch dipantau tanggal kesegarannya, dan pesanan
+              dikonfirmasi admin sebelum stok dipotong.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#katalog"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-forest shadow-sm transition hover:bg-mint"
+              >
+                Belanja Sekarang
+                <span aria-hidden="true">→</span>
+              </a>
+              <Link
+                href="/status"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Cek Pesanan
+              </Link>
+            </div>
+
+            <div className="mt-8 grid max-w-lg grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl bg-white/[0.07] px-3.5 py-3 ring-1 ring-inset ring-white/10">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint/55">
+                  Stok segar
+                </p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-white">
+                  {loading ? '—' : `${totalFresh} kg`}
+                </p>
               </div>
-              <div>
-                <span className="font-bold text-white">{totalFrozen} pack</span>
-                <span className="ml-1.5 text-emerald-100/80">
-                  alpukat frozen tersedia
-                </span>
+              <div className="rounded-2xl bg-white/[0.07] px-3.5 py-3 ring-1 ring-inset ring-white/10">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint/55">
+                  Stok frozen
+                </p>
+                <p className="mt-1 text-lg font-extrabold tabular-nums text-white">
+                  {loading ? '—' : `${totalFrozen} pack`}
+                </p>
+              </div>
+              <div className="col-span-2 rounded-2xl bg-white/[0.07] px-3.5 py-3 ring-1 ring-inset ring-white/10 sm:col-span-1">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mint/55">
+                  Konfirmasi
+                </p>
+                <p className="mt-1 text-lg font-extrabold text-white">Admin</p>
               </div>
             </div>
-          ) : null}
+          </div>
+        </div>
+
+        {/* Media showcase / carousel */}
+        <div className="relative min-h-[360px] overflow-hidden rounded-[2rem] border border-mint-border/80 bg-mint shadow-sm lg:min-h-full">
+          {activeBanner ? (
+            <section
+              aria-label="Banner promo toko"
+              className="absolute inset-0 bg-forest"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                key={activeBanner.id}
+                src={activeBanner.image_data}
+                alt={`Banner promo ${bannerIndex + 1} dari ${banners.length}`}
+                className="h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest/55 via-transparent to-transparent" />
+              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest shadow-sm backdrop-blur">
+                Promo toko
+              </span>
+              {banners.length > 1 ? (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Banner sebelumnya"
+                    onClick={() =>
+                      setBannerIndex(
+                        (current) =>
+                          (current - 1 + banners.length) % banners.length,
+                      )
+                    }
+                    className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-bold text-forest shadow-sm backdrop-blur transition hover:bg-white"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Banner berikutnya"
+                    onClick={() =>
+                      setBannerIndex((current) => (current + 1) % banners.length)
+                    }
+                    className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-xl font-bold text-forest shadow-sm backdrop-blur transition hover:bg-white"
+                  >
+                    ›
+                  </button>
+                  <div className="absolute inset-x-0 bottom-4 flex justify-center gap-1.5">
+                    {banners.map((banner, index) => (
+                      <button
+                        key={banner.id}
+                        type="button"
+                        aria-label={`Tampilkan banner ${index + 1}`}
+                        aria-current={
+                          index === bannerIndex % banners.length
+                            ? 'true'
+                            : undefined
+                        }
+                        onClick={() => setBannerIndex(index)}
+                        className={cn(
+                          'h-2 rounded-full transition-all',
+                          index === bannerIndex % banners.length
+                            ? 'w-7 bg-white'
+                            : 'w-2 bg-white/60 hover:bg-white/85',
+                        )}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </section>
+          ) : (
+            <div className="flex min-h-[360px] h-full flex-col justify-between bg-[radial-gradient(circle_at_20%_10%,#ffffff_0%,#f0fdf4_42%,#d7f2df_100%)] p-5 sm:p-6">
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand ring-1 ring-inset ring-mint-border backdrop-blur">
+                  Fresh harvest
+                </span>
+                <span className="rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand ring-1 ring-inset ring-mint-border backdrop-blur">
+                  Frozen 500 g
+                </span>
+              </div>
+              <div className="relative flex flex-1 items-center justify-center py-5">
+                <div className="absolute h-48 w-48 rounded-full bg-brand/10" />
+                <div className="absolute h-36 w-36 rotate-6 rounded-[2.5rem] border border-brand/15 bg-white/50" />
+                <span className="relative select-none text-[7.5rem] leading-none drop-shadow-sm">
+                  🥑
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-2xl bg-white/85 p-3.5 ring-1 ring-inset ring-mint-border/80 backdrop-blur">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-leaf">
+                    Segar
+                  </p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-forest">
+                    {loading ? '—' : `${totalFresh} kg`}
+                  </p>
+                  <p className="text-[11px] text-muted">siap dipesan</p>
+                </div>
+                <div className="rounded-2xl bg-white/85 p-3.5 ring-1 ring-inset ring-mint-border/80 backdrop-blur">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-leaf">
+                    Frozen
+                  </p>
+                  <p className="mt-1 text-xl font-extrabold tabular-nums text-forest">
+                    {loading ? '—' : `${totalFrozen} pack`}
+                  </p>
+                  <p className="text-[11px] text-muted">pack 500 g</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
-      )}
 
-      {/* Cara pesan */}
-      <section className="mt-6 grid gap-3 sm:grid-cols-3">
+      {/* Strip metrik */}
+      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           {
-            icon: '🛒',
-            title: 'Pilih & Pesan',
-            text: 'Masukkan jumlah bulat (tanpa desimal) sesuai stok tersedia.',
+            label: 'Varian aktif',
+            value: loading ? '—' : String(products.length),
+            hint: 'segar & frozen',
           },
           {
-            icon: '💳',
-            title: 'Bayar Fleksibel',
-            text: 'Transfer Bank, QRIS, atau Bayar di Toko. Unggah bukti untuk non-tunai.',
+            label: 'Satuan segar',
+            value: 'kg',
+            hint: 'bilangan bulat',
           },
           {
-            icon: '✅',
-            title: 'Dikonfirmasi Admin',
-            text: 'Stok baru dipotong setelah admin memverifikasi pesanan Anda.',
+            label: 'Satuan frozen',
+            value: '500 g',
+            hint: 'per pack',
           },
-        ].map((step, index) => (
+          {
+            label: 'Kontrol stok',
+            value: 'FEFO',
+            hint: 'batch terdekat dulu',
+          },
+        ].map((metric) => (
           <div
-            key={step.title}
-            className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm"
+            key={metric.label}
+            className="rounded-2xl border border-mint-border/70 bg-white px-4 py-3.5 shadow-sm shadow-forest/[0.03]"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg">
-              {step.icon}
-            </span>
-            <div>
-              <p className="text-sm font-bold text-slate-800">
-                <span className="mr-1.5 text-emerald-700">{index + 1}.</span>
-                {step.title}
-              </p>
-              <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                {step.text}
-              </p>
-            </div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-leaf">
+              {metric.label}
+            </p>
+            <p className="mt-1 text-xl font-extrabold tracking-tight text-forest tabular-nums">
+              {metric.value}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">{metric.hint}</p>
           </div>
         ))}
       </section>
 
-      {/* Katalog */}
-      <section id="katalog" className="scroll-mt-24 pt-10">
+      {/* Keunggulan */}
+      <section className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch">
+        <div className="relative min-h-[320px] overflow-hidden rounded-[2rem] border border-mint-border/70 bg-gradient-to-br from-mint via-white to-[#e8f7ed] p-6 sm:p-8">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand/10 blur-xl" />
+          <div className="relative flex h-full flex-col justify-between">
+            <div>
+              <p className="eyebrow text-leaf">Dari kebun ke meja</p>
+              <h2 className="mt-2 max-w-sm text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
+                Kesegaran yang bisa dilacak, bukan sekadar janji.
+              </h2>
+            </div>
+
+            <div className="relative my-6 flex items-center justify-center">
+              <div className="absolute h-40 w-40 rounded-full bg-white/70 ring-1 ring-mint-border/80" />
+              <span className="relative select-none text-[6.5rem] leading-none">
+                🥑
+              </span>
+              <span className="absolute left-0 top-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-forest shadow-sm ring-1 ring-mint-border">
+                Batch tracking
+              </span>
+              <span className="absolute bottom-2 right-0 rounded-full bg-forest px-3 py-1.5 text-[10px] font-bold text-white shadow-sm">
+                FEFO
+              </span>
+              <span className="absolute right-2 top-8 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-forest shadow-sm ring-1 ring-mint-border">
+                Frozen 500 g
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-white/80 p-3.5 ring-1 ring-inset ring-mint-border/70">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-leaf">
+                  Batch terdekat
+                </p>
+                <p className="mt-1 text-sm font-semibold text-forest">
+                  Ditampilkan di setiap kartu
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white/80 p-3.5 ring-1 ring-inset ring-mint-border/70">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-leaf">
+                  Stok dipotong
+                </p>
+                <p className="mt-1 text-sm font-semibold text-forest">
+                  Setelah admin konfirmasi
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-[2rem] border border-mint-border/70 bg-white p-6 shadow-sm shadow-forest/[0.03] sm:p-8">
+          <p className="eyebrow text-leaf">Kenapa Avocadoid</p>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
+            Dibuat untuk alpukat yang tidak terbuang sia-sia.
+          </h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {FEATURES.map((feature) => (
+              <div
+                key={feature.title}
+                className="rounded-2xl border border-mint-border/60 bg-mint/35 p-4"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-lg shadow-sm ring-1 ring-mint-border/70">
+                  {feature.icon}
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-forest">
+                  {feature.title}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  {feature.text}
+                </p>
+              </div>
+            ))}
+          </div>
+          <a
+            href="#katalog"
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand transition hover:text-forest"
+          >
+            Lihat katalog produk
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      {/* Cara pesan */}
+      <section id="cara-pesan" className="mt-14 scroll-mt-28">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
-              Katalog
-            </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
-              Pilih alpukat favoritmu
+            <p className="eyebrow text-leaf">Cara pesan</p>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
+              Empat langkah, pesanan siap.
             </h2>
           </div>
-          <p className="text-sm text-slate-500">
-            Jumlah selalu bilangan bulat · harga dalam Rupiah
+          <p className="max-w-md text-sm leading-relaxed text-muted">
+            Tanpa langganan dan tanpa aplikasi tambahan. Semua diproses langsung
+            oleh admin toko.
           </p>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step) => (
+            <div
+              key={step.number}
+              className="group relative overflow-hidden rounded-2xl border border-mint-border/70 bg-white p-5 shadow-sm shadow-forest/[0.03] transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint text-xl ring-1 ring-mint-border/70">
+                  {step.icon}
+                </span>
+                <span className="text-2xl font-extrabold tracking-tight text-mint-border transition group-hover:text-brand/30">
+                  {step.number}
+                </span>
+              </div>
+              <h3 className="mt-4 text-sm font-bold text-forest">{step.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                {step.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Katalog */}
+      <section id="katalog" className="mt-14 scroll-mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow text-leaf">Katalog</p>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
+              Pilih alpukat favoritmu.
+            </h2>
+            <p className="mt-1.5 text-sm text-muted">
+              Stok tersedia dihitung dari batch aktif yang belum kedaluwarsa.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5 rounded-full border border-mint-border/70 bg-white p-1.5">
+            {CATEGORY_FILTERS.map((filter) => {
+              const active = categoryFilter === filter.value;
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => setCategoryFilter(filter.value)}
+                  className={cn(
+                    'rounded-full px-3.5 py-2 text-xs font-bold transition',
+                    active
+                      ? 'bg-brand text-white shadow-sm shadow-brand/20'
+                      : 'text-muted hover:bg-mint hover:text-forest',
+                  )}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {error ? (
@@ -360,120 +636,148 @@ export default function CatalogPage() {
               description="Admin belum menambahkan produk untuk ditampilkan di katalog."
             />
           </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="mt-6">
+            <EmptyState
+              title="Belum ada produk pada kategori ini"
+              description="Coba pilih kategori lain atau lihat semua produk."
+              action={
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('ALL')}
+                  className="text-sm font-semibold text-brand hover:underline"
+                >
+                  Lihat semua produk
+                </button>
+              }
+            />
+          </div>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => {
+            {filteredProducts.map((product) => {
               const stock = availability[product.id]?.sellable_qty ?? 0;
               const nearest = availability[product.id]?.nearest_expiry ?? null;
               const inCart = qtyInCart(product.id);
               const isFresh = product.category === 'FRESH_KG';
               const daysLeft = nearest ? diffDays(today, nearest) : null;
               const nearExpiry =
-                isFresh && nearest !== null && nearest >= today && daysLeft !== null && daysLeft <= 2;
+                isFresh &&
+                nearest !== null &&
+                nearest >= today &&
+                daysLeft !== null &&
+                daysLeft <= 2;
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-mint-border/70 bg-white shadow-sm shadow-forest/[0.03] transition duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-lg hover:shadow-forest/10"
                 >
-                  {product.image_data ? (
-                    <div className="mb-4 overflow-hidden rounded-2xl border border-slate-100 bg-slate-50">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mint via-white to-[#e8f7ed]">
+                    {product.image_data ? (
+                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={product.image_data}
                         alt={`Gambar ${product.name}`}
-                        className="aspect-[4/3] w-full object-cover"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
-                    </div>
-                  ) : null}
-                  <div className="flex items-start justify-between gap-3">
-                    <div
-                      className={cn(
-                        'flex h-14 w-14 items-center justify-center rounded-2xl text-3xl',
-                        isFresh ? 'bg-lime-50' : 'bg-sky-50',
-                      )}
-                    >
-                      {isFresh ? '🥑' : '🧊'}
-                    </div>
-                    <Badge tone={isFresh ? 'green' : 'blue'}>
-                      {isFresh ? 'Segar · per kg' : 'Frozen · 500 g'}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-4 text-lg font-extrabold text-slate-900">
-                    {product.name}
-                  </h3>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-500">
-                    {product.description ||
-                      (isFresh
-                        ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
-                        : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.')}
-                  </p>
-                  <div className="mt-4 flex items-baseline gap-1.5">
-                    <span className="text-2xl font-extrabold tracking-tight text-emerald-900">
-                      {formatRupiah(product.price)}
-                    </span>
-                    <span className="text-xs font-medium text-slate-500">
-                      / {isFresh ? 'kg' : 'pack 500 g'}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 space-y-1.5 text-xs">
-                    <p
-                      className={cn(
-                        'flex items-center gap-1.5 font-semibold',
-                        stock > 0 ? 'text-slate-600' : 'text-rose-600',
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'inline-block h-2 w-2 rounded-full',
-                          stock > 0 ? 'bg-emerald-500' : 'bg-rose-400',
-                        )}
-                      />
-                      {stock > 0
-                        ? `Stok tersedia: ${formatQtyUnit(stock, product.unit_label)}`
-                        : 'Stok habis'}
-                    </p>
-                    {stock > 0 && nearest ? (
-                      <p className="flex items-center gap-1.5 text-slate-500">
-                        <span aria-hidden="true">📅</span>
-                        {isFresh ? 'Batch terdekat segar hingga ' : 'Kedaluwarsa terdekat '}
-                        <span className="font-medium text-slate-700">
-                          {formatDateId(nearest)}
-                        </span>
-                        {nearExpiry ? (
-                          <span className="rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-inset ring-amber-600/20">
-                            {daysLeft === 0 ? 'Hari ini' : daysLeft === 1 ? 'Besok' : `${daysLeft} hari lagi`}
-                          </span>
-                        ) : null}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="mt-auto pt-5">
-                    {stock <= 0 ? (
-                      <Button variant="outline" className="w-full" disabled>
-                        Stok Habis
-                      </Button>
-                    ) : inCart <= 0 ? (
-                      <Button
-                        className="w-full"
-                        onClick={() => add(product.id)}
-                      >
-                        + Tambah ke Keranjang
-                      </Button>
                     ) : (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-500">
-                          Di keranjang
+                      <div className="flex h-full items-center justify-center">
+                        <span className="select-none text-6xl">
+                          {isFresh ? '🥑' : '🧊'}
                         </span>
-                        <QtyControl
-                          qty={inCart}
-                          max={stock}
-                          onChange={(next) => setQty(product.id, next)}
-                          onDecrementToZero={() => remove(product.id)}
-                        />
                       </div>
                     )}
+                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                      <Badge tone={isFresh ? 'green' : 'blue'}>
+                        {isFresh ? 'Segar · per kg' : 'Frozen · 500 g'}
+                      </Badge>
+                      {nearExpiry ? (
+                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                          {daysLeft === 0
+                            ? 'Hari ini'
+                            : daysLeft === 1
+                              ? 'Besok'
+                              : `${daysLeft} hari lagi`}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-5">
+                    <h3 className="text-lg font-extrabold tracking-tight text-forest">
+                      {product.name}
+                    </h3>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">
+                      {product.description ||
+                        (isFresh
+                          ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
+                          : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.')}
+                    </p>
+
+                    <div className="mt-4 flex items-baseline gap-1.5">
+                      <span className="text-2xl font-extrabold tracking-tight text-forest tabular-nums">
+                        {formatRupiah(product.price)}
+                      </span>
+                      <span className="text-xs font-medium text-muted">
+                        / {isFresh ? 'kg' : 'pack 500 g'}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 space-y-1.5 text-xs">
+                      <p
+                        className={cn(
+                          'flex items-center gap-1.5 font-semibold',
+                          stock > 0 ? 'text-muted' : 'text-danger',
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            'inline-block h-2 w-2 rounded-full',
+                            stock > 0 ? 'bg-leaf' : 'bg-rose-400',
+                          )}
+                        />
+                        {stock > 0
+                          ? `Stok tersedia: ${formatQtyUnit(stock, product.unit_label)}`
+                          : 'Stok habis'}
+                      </p>
+                      {stock > 0 && nearest ? (
+                        <p className="flex flex-wrap items-center gap-1.5 text-muted">
+                          <span aria-hidden="true">📅</span>
+                          {isFresh
+                            ? 'Batch terdekat segar hingga '
+                            : 'Kedaluwarsa terdekat '}
+                          <span className="font-medium text-ink">
+                            {formatDateId(nearest)}
+                          </span>
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="mt-auto pt-5">
+                      {stock <= 0 ? (
+                        <Button variant="outline" className="w-full" disabled>
+                          Stok Habis
+                        </Button>
+                      ) : inCart <= 0 ? (
+                        <Button
+                          className="w-full rounded-full"
+                          onClick={() => add(product.id)}
+                        >
+                          + Tambah ke Keranjang
+                        </Button>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-muted">
+                            Di keranjang
+                          </span>
+                          <QtyControl
+                            qty={inCart}
+                            max={stock}
+                            onChange={(next) => setQty(product.id, next)}
+                            onDecrementToZero={() => remove(product.id)}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -483,14 +787,12 @@ export default function CatalogPage() {
       </section>
 
       {/* Keranjang */}
-      <section id="keranjang" className="scroll-mt-24 pt-12">
+      <section id="keranjang" className="mt-16 scroll-mt-28">
         <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mint-border/60 bg-mint/35 px-5 py-5 sm:px-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
-                Keranjang
-              </p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
+              <p className="eyebrow text-leaf">Keranjang</p>
+              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-forest sm:text-2xl">
                 Ringkasan Pesanan
               </h2>
             </div>
@@ -511,7 +813,7 @@ export default function CatalogPage() {
                 action={
                   <a
                     href="#katalog"
-                    className="text-sm font-semibold text-emerald-700 hover:underline"
+                    className="text-sm font-semibold text-brand hover:underline"
                   >
                     Lihat katalog ↑
                   </a>
@@ -529,29 +831,56 @@ export default function CatalogPage() {
                 {cartRows.map((row) => (
                   <div
                     key={row.product_id}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-mint-border/60 bg-mint/25 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-slate-900">
-                          {row.product?.name ?? 'Produk tidak tersedia'}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white text-2xl ring-1 ring-mint-border/70">
+                        {row.product?.image_data ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={row.product.image_data}
+                            alt={`Gambar ${row.product.name}`}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span>
+                            {row.product?.category === 'FROZEN_500G'
+                              ? '🧊'
+                              : '🥑'}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold text-forest">
+                            {row.product?.name ?? 'Produk tidak tersedia'}
+                          </p>
+                          {row.product ? (
+                            <Badge
+                              tone={
+                                row.product.category === 'FRESH_KG'
+                                  ? 'green'
+                                  : 'blue'
+                              }
+                            >
+                              {row.product.category === 'FRESH_KG'
+                                ? 'Segar'
+                                : 'Frozen'}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-xs text-muted">
+                          {row.product
+                            ? `${formatRupiah(row.product.price)} / ${unitDisplayLabel(row.product.unit_label)} · Stok tersedia ${row.maxQty}`
+                            : 'Produk sudah tidak tersedia.'}
                         </p>
-                        {row.product ? (
-                          <Badge tone={row.product.category === 'FRESH_KG' ? 'green' : 'blue'}>
-                            {row.product.category === 'FRESH_KG' ? 'Segar' : 'Frozen'}
-                          </Badge>
+                        {!row.valid && row.product ? (
+                          <p className="mt-1 text-xs font-semibold text-rose-600">
+                            Jumlah di keranjang melebihi stok tersedia (
+                            {row.available}).
+                          </p>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {row.product
-                          ? `${formatRupiah(row.product.price)} / ${unitDisplayLabel(row.product.unit_label)} · Stok tersedia ${row.maxQty}`
-                          : 'Produk sudah tidak tersedia.'}
-                      </p>
-                      {!row.valid && row.product ? (
-                        <p className="mt-1 text-xs font-semibold text-rose-600">
-                          Jumlah di keranjang melebihi stok tersedia ({row.available}).
-                        </p>
-                      ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-3 sm:justify-end">
                       {row.product ? (
@@ -564,10 +893,10 @@ export default function CatalogPage() {
                         />
                       ) : null}
                       <div className="min-w-24 text-right">
-                        <p className="text-sm font-bold tabular-nums text-slate-900">
+                        <p className="text-sm font-bold tabular-nums text-forest">
                           {formatRupiah(row.subtotal)}
                         </p>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-muted">
                           {row.product
                             ? `${row.qty} × ${formatRupiah(row.product.price)}`
                             : ''}
@@ -576,7 +905,7 @@ export default function CatalogPage() {
                       <button
                         type="button"
                         onClick={() => remove(row.product_id)}
-                        className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted transition hover:bg-rose-50 hover:text-rose-600"
                       >
                         Hapus
                       </button>
@@ -584,15 +913,15 @@ export default function CatalogPage() {
                   </div>
                 ))}
 
-                <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-emerald-50/70 p-4 ring-1 ring-inset ring-emerald-100 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-forest p-5 text-white sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800/70">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mint/60">
                       Total belanja
                     </p>
-                    <p className="mt-0.5 text-2xl font-extrabold tracking-tight text-emerald-900">
+                    <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
                       {formatRupiah(cartTotal)}
                     </p>
-                    <p className="mt-1 text-xs text-emerald-900/60">
+                    <p className="mt-1.5 text-xs text-mint/70">
                       Stok belum dipotong sampai admin mengonfirmasi pesanan.
                     </p>
                   </div>
@@ -600,12 +929,15 @@ export default function CatalogPage() {
                     {canCheckout ? (
                       <Link
                         href="/checkout"
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-forest shadow-sm transition hover:bg-mint"
                       >
-                        Lanjut ke Checkout →
+                        Lanjut ke Checkout
+                        <span aria-hidden="true">→</span>
                       </Link>
                     ) : (
-                      <Button disabled>Lanjut ke Checkout →</Button>
+                      <Button disabled className="rounded-full">
+                        Lanjut ke Checkout →
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -613,6 +945,72 @@ export default function CatalogPage() {
             )}
           </div>
         </Card>
+      </section>
+
+      {/* Kepercayaan + CTA */}
+      <section className="mt-16 overflow-hidden rounded-[2rem] bg-forest text-white shadow-lg shadow-forest/10">
+        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:p-10">
+          <div>
+            <p className="eyebrow text-mint/60">Belanja dengan tenang</p>
+            <h2 className="mt-2 max-w-lg text-2xl font-extrabold leading-tight tracking-tight text-balance sm:text-3xl">
+              Stok jelas, pembayaran fleksibel, pesanan dikonfirmasi admin.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-mint/75">
+              Semua pesanan tercatat dengan kode unik. Anda bisa mengecek status
+              kapan saja tanpa perlu menghubungi admin terlebih dahulu.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="#katalog"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-forest transition hover:bg-mint"
+              >
+                Mulai belanja
+                <span aria-hidden="true">→</span>
+              </a>
+              <Link
+                href="/status"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Cek status pesanan
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            {[
+              {
+                icon: '🌿',
+                title: 'Batch terpantau',
+                text: 'Kedaluwarsa terdekat ditampilkan sebelum Anda membeli.',
+              },
+              {
+                icon: '🔒',
+                title: 'Bukti bayar aman',
+                text: 'Transfer dan QRIS diverifikasi admin sebelum stok dipotong.',
+              },
+              {
+                icon: '💬',
+                title: 'Status transparan',
+                text: 'Lacak pesanan dengan kode AVC tanpa perlu login.',
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="flex items-start gap-3 rounded-2xl bg-white/[0.06] p-4 ring-1 ring-inset ring-white/10"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-lg ring-1 ring-inset ring-white/10">
+                  {item.icon}
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-white">{item.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-mint/65">
+                    {item.text}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );

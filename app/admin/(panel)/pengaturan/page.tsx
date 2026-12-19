@@ -254,22 +254,22 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Pengaturan
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Pengaturan Toko &amp; Data Demo
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <p className="mt-1 max-w-2xl text-sm text-muted">
             Atur identitas toko, rekening transfer, gambar QRIS, dan instruksi
             pembayaran. Informasi ini tampil di halaman checkout pelanggan dan kop
             laporan.
           </p>
         </div>
         {settings ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Terakhir diperbarui:{' '}
-            <span className="font-medium text-slate-700">
+            <span className="font-medium text-muted">
               {formatDateTimeId(settings.updated_at)}
             </span>
           </p>
@@ -298,10 +298,10 @@ export default function AdminSettingsPage() {
         <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-ink">
                 1. Identitas Toko
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted">
                 Nama toko dipakai sebagai judul laporan dan halaman pelanggan.
               </p>
             </div>
@@ -353,10 +353,10 @@ export default function AdminSettingsPage() {
         {/* Pembayaran transfer */}
         <Card className="p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">
+            <h2 className="text-base font-extrabold text-ink">
               2. Rekening Transfer Bank
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted">
               Ditampilkan ke pelanggan yang memilih metode Transfer Bank.
             </p>
           </div>
@@ -411,10 +411,10 @@ export default function AdminSettingsPage() {
         {/* QRIS & instruksi */}
         <Card className="p-5 sm:p-6">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900">
+            <h2 className="text-base font-extrabold text-ink">
               3. Gambar QRIS &amp; Instruksi Pembayaran
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted">
               Gambar QRIS dan banner promo ditampilkan di halaman pelanggan.
               Diunggah sebagai JPG/PNG/WebP maks. 2 MB dan dikompresi otomatis
               menjadi JPEG (maks. 1280 px, target ≤ 500 KB).
@@ -424,14 +424,14 @@ export default function AdminSettingsPage() {
           <div className="mt-5 grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
             <div>
               <p className={labelClass}>Pratinjau gambar QRIS</p>
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+              <div className="rounded-2xl border border-dashed border-mint-border bg-mint/60 p-4">
                 {qrisImage ? (
                   <div className="space-y-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={qrisImage}
                       alt="Pratinjau gambar QRIS toko"
-                      className="mx-auto h-auto max-h-64 w-full max-w-[220px] rounded-xl border border-slate-200 bg-white object-contain p-2"
+                      className="mx-auto h-auto max-h-64 w-full max-w-[220px] rounded-xl border border-mint-border bg-white object-contain p-2"
                     />
                     <div className="flex flex-wrap justify-center gap-2">
                       <Button
@@ -459,7 +459,7 @@ export default function AdminSettingsPage() {
                     <span className="text-2xl" aria-hidden="true">
                       📱
                     </span>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       Belum ada gambar QRIS. Pelanggan akan melihat pesan bahwa
                       gambar QRIS belum diatur.
                     </p>
@@ -484,7 +484,7 @@ export default function AdminSettingsPage() {
                   className="sr-only"
                 />
                 {qrisBusy ? (
-                  <p className="mt-3 text-center text-xs font-medium text-emerald-700">
+                  <p className="mt-3 text-center text-xs font-medium text-brand">
                     Mengompres gambar...
                   </p>
                 ) : null}
@@ -511,11 +511,11 @@ export default function AdminSettingsPage() {
                     updateField('payment_instructions', event.target.value)
                   }
                 />
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                <p className="mt-1.5 text-xs leading-relaxed text-muted">
                   Tampil di checkout pada metode Transfer, QRIS, dan Bayar di Toko.
                 </p>
               </div>
-              <div className="rounded-2xl bg-emerald-50/60 px-4 py-3 text-xs leading-relaxed text-emerald-900/80 ring-1 ring-inset ring-emerald-100">
+              <div className="rounded-2xl bg-mint/60 px-4 py-3 text-xs leading-relaxed text-forest/80 ring-1 ring-inset ring-mint-border">
                 <strong>Tips:</strong> gunakan gambar QRIS statis milik toko Anda.
                 Mode local hanya untuk demo/presentasi — bukan untuk memproses
                 pembayaran nyata.
@@ -528,10 +528,10 @@ export default function AdminSettingsPage() {
         <Card className="p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="text-base font-extrabold text-ink">
                 4. Banner Promo Toko
               </h2>
-              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-slate-500">
+              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-muted">
                 Unggah satu atau beberapa gambar banner untuk promo, diskon, atau
                 pemberitahuan di bagian atas halaman pelanggan. Banner berganti
                 otomatis setiap ±5 detik, ukurannya menyesuaikan layar, dan
@@ -545,11 +545,11 @@ export default function AdminSettingsPage() {
 
           <div className="mt-5">
             {banners.length === 0 ? (
-              <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-5 text-center">
+              <div className="flex min-h-36 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-mint-border bg-mint/60 p-5 text-center">
                 <span className="text-2xl" aria-hidden="true">
                   🖼️
                 </span>
-                <p className="text-xs leading-relaxed text-slate-500">
+                <p className="text-xs leading-relaxed text-muted">
                   Belum ada banner. Halaman pelanggan memakai hero hijau bawaan
                   sampai banner diunggah dan disimpan.
                 </p>
@@ -569,7 +569,7 @@ export default function AdminSettingsPage() {
                   {banners.map((banner, index) => (
                     <div
                       key={banner.id}
-                      className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60"
+                      className="overflow-hidden rounded-2xl border border-mint-border bg-mint/60"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -578,7 +578,7 @@ export default function AdminSettingsPage() {
                         className="aspect-[16/7] w-full bg-white object-cover"
                       />
                       <div className="flex items-center justify-between gap-2 px-3 py-2">
-                        <span className="text-xs font-semibold text-slate-600">
+                        <span className="text-xs font-semibold text-muted">
                           Banner {index + 1}
                         </span>
                         <Button
@@ -607,7 +607,7 @@ export default function AdminSettingsPage() {
                     {bannerBusy ? 'Memproses...' : '+ Tambah Banner'}
                   </Button>
                   {banners.length >= MAX_STORE_BANNERS ? (
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-muted">
                       Batas maksimal {MAX_STORE_BANNERS} banner tercapai.
                     </span>
                   ) : null}
@@ -625,7 +625,7 @@ export default function AdminSettingsPage() {
               className="sr-only"
             />
             {bannerBusy ? (
-              <p className="mt-3 text-xs font-medium text-emerald-700">
+              <p className="mt-3 text-xs font-medium text-brand">
                 Mengompres gambar banner...
               </p>
             ) : null}
@@ -634,7 +634,7 @@ export default function AdminSettingsPage() {
                 {bannerError}
               </p>
             ) : null}
-            <p className="mt-3 text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-xs leading-relaxed text-muted">
               Tips: gunakan gambar lanskap (mis. 1200 × 500 px) agar tampilan
               banner rapi di layar besar maupun kecil. Perubahan banner baru
               tampil di halaman pelanggan setelah tombol Simpan Pengaturan ditekan.
@@ -642,8 +642,8 @@ export default function AdminSettingsPage() {
           </div>
         </Card>
 
-        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3.5 shadow-lg shadow-slate-900/5 backdrop-blur">
-          <p className="text-xs text-slate-500">
+        <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-mint-border bg-white/95 px-5 py-3.5 shadow-lg shadow-ink/5 backdrop-blur">
+          <p className="text-xs text-muted">
             Perubahan tersimpan di penyimpanan lokal browser perangkat ini.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -684,7 +684,7 @@ export default function AdminSettingsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-5 sm:px-6">
-          <ul className="list-inside list-disc space-y-1 text-xs leading-relaxed text-slate-500">
+          <ul className="list-inside list-disc space-y-1 text-xs leading-relaxed text-muted">
             <li>Semua transaksi dan riwayat yang Anda buat akan hilang.</li>
             <li>Keranjang pelanggan di browser ini akan dikosongkan.</li>
             <li>Gunakan sebelum presentasi/demo agar data selalu segar.</li>
@@ -700,8 +700,8 @@ export default function AdminSettingsPage() {
         </div>
       </Card>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white/70 px-5 py-4 text-[11px] leading-relaxed text-slate-500">
-        <strong className="text-slate-700">Catatan keamanan:</strong> login admin
+      <div className="rounded-2xl border border-mint-border/80 bg-white/70 px-5 py-4 text-[11px] leading-relaxed text-muted">
+        <strong className="text-muted">Catatan keamanan:</strong> login admin
         mode local memakai kredensial dari environment variable{' '}
         <code className="font-mono">NEXT_PUBLIC_ADMIN_USERNAME</code> dan{' '}
         <code className="font-mono">NEXT_PUBLIC_ADMIN_PASSWORD</code> (default{' '}
@@ -733,7 +733,7 @@ export default function AdminSettingsPage() {
               </p>
             </div>
           </div>
-          <ul className="space-y-1.5 text-xs leading-relaxed text-slate-600">
+          <ul className="space-y-1.5 text-xs leading-relaxed text-muted">
             <li>• Sesi login admin Anda tidak akan terhapus.</li>
             <li>
               • Keranjang pelanggan di browser ini akan dikosongkan; keranjang di
@@ -744,7 +744,7 @@ export default function AdminSettingsPage() {
             </li>
           </ul>
           {resetError ? <Alert tone="error">{resetError}</Alert> : null}
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-mint-border/60 pt-4">
             <Button
               type="button"
               variant="outline"

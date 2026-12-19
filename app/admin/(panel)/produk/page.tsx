@@ -308,13 +308,13 @@ export default function AdminProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Produk
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Kelola Produk Toko
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <p className="mt-1 max-w-2xl text-sm text-muted">
             Tambah, ubah harga, nonaktifkan, atau hapus produk. Kategori menentukan
             satuan jual (kg untuk segar, 500 g untuk frozen) dan tidak dapat diubah
             setelah produk dibuat.
@@ -349,27 +349,27 @@ export default function AdminProductsPage() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Total produk
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">{counts.ALL}</p>
+          <p className="mt-1 text-xl font-extrabold text-ink">{counts.ALL}</p>
         </Card>
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Produk aktif (tampil di katalog)
           </p>
-          <p className="mt-1 text-xl font-extrabold text-emerald-800">{counts.ACTIVE}</p>
+          <p className="mt-1 text-xl font-extrabold text-brand">{counts.ACTIVE}</p>
         </Card>
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Produk nonaktif
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-600">{counts.INACTIVE}</p>
+          <p className="mt-1 text-xl font-extrabold text-muted">{counts.INACTIVE}</p>
         </Card>
       </div>
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-mint-border/60 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((item) => {
               const active = filter === item.value;
@@ -381,8 +381,8 @@ export default function AdminProductsPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition',
                     active
-                      ? 'bg-emerald-700 text-white shadow-sm'
-                      : 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-100',
+                      ? 'bg-brand text-white shadow-sm'
+                      : 'bg-mint text-muted ring-1 ring-inset ring-mint-border hover:bg-mint-border/60',
                   )}
                 >
                   {item.label}
@@ -391,7 +391,7 @@ export default function AdminProductsPage() {
                       'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
                       active
                         ? 'bg-white/20 text-white'
-                        : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200',
+                        : 'bg-white text-muted ring-1 ring-inset ring-mint-border',
                     )}
                   >
                     {counts[item.value]}
@@ -454,7 +454,7 @@ export default function AdminProductsPage() {
                   {filteredProducts.map((product) => (
                     <tr
                       key={product.id}
-                      className={product.is_active ? undefined : 'bg-slate-50/60'}
+                      className={product.is_active ? undefined : 'bg-mint/60'}
                     >
                       <td className={tdClass}>
                         <div className="flex items-center gap-2.5">
@@ -464,7 +464,7 @@ export default function AdminProductsPage() {
                               src={product.image_data}
                               alt={`Gambar ${product.name}`}
                               className={cn(
-                                'h-9 w-9 shrink-0 rounded-xl border border-slate-200 object-cover',
+                                'h-9 w-9 shrink-0 rounded-xl border border-mint-border object-cover',
                                 !product.is_active && 'opacity-50 grayscale',
                               )}
                             />
@@ -482,11 +482,11 @@ export default function AdminProductsPage() {
                             </span>
                           )}
                           <span className="min-w-0">
-                            <span className="block font-semibold text-slate-900">
+                            <span className="block font-semibold text-ink">
                               {product.name}
                             </span>
                             {product.description ? (
-                              <span className="mt-0.5 line-clamp-2 block max-w-60 text-[11px] leading-snug text-slate-500">
+                              <span className="mt-0.5 line-clamp-2 block max-w-60 text-[11px] leading-snug text-muted">
                                 {product.description}
                               </span>
                             ) : null}
@@ -500,10 +500,10 @@ export default function AdminProductsPage() {
                           {CATEGORY_LABELS[product.category]}
                         </Badge>
                       </td>
-                      <td className={`${tdClass} whitespace-nowrap text-xs text-slate-600`}>
+                      <td className={`${tdClass} whitespace-nowrap text-xs text-muted`}>
                         {UNIT_DISPLAY[product.unit_label]}
                       </td>
-                      <td className={`${tdClass} whitespace-nowrap font-bold tabular-nums text-slate-900`}>
+                      <td className={`${tdClass} whitespace-nowrap font-bold tabular-nums text-ink`}>
                         {formatRupiah(product.price)}
                       </td>
                       <td className={`${tdClass} whitespace-nowrap text-xs`}>
@@ -513,7 +513,7 @@ export default function AdminProductsPage() {
                             <span
                               className={
                                 sellable > 0
-                                  ? 'font-semibold text-slate-800'
+                                  ? 'font-semibold text-ink'
                                   : 'font-semibold text-rose-600'
                               }
                             >
@@ -529,7 +529,7 @@ export default function AdminProductsPage() {
                           {product.is_active ? 'Aktif' : 'Nonaktif'}
                         </Badge>
                       </td>
-                      <td className={`${tdClass} whitespace-nowrap text-xs text-slate-500`}>
+                      <td className={`${tdClass} whitespace-nowrap text-xs text-muted`}>
                         {formatDateTimeId(product.updated_at)}
                       </td>
                       <td className={`${tdClass} whitespace-nowrap text-right`}>
@@ -537,7 +537,7 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={() => openEdit(product)}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200 transition hover:bg-emerald-50"
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand ring-1 ring-inset ring-mint-border transition hover:bg-mint"
                           >
                             Edit
                           </button>
@@ -545,7 +545,7 @@ export default function AdminProductsPage() {
                             type="button"
                             onClick={() => void handleToggleActive(product)}
                             disabled={togglingId === product.id}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-600 ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50 disabled:opacity-50"
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-muted ring-1 ring-inset ring-mint-border transition hover:bg-mint disabled:opacity-50"
                           >
                             {togglingId === product.id
                               ? 'Menyimpan...'
@@ -571,8 +571,8 @@ export default function AdminProductsPage() {
         </div>
       </Card>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white/70 px-5 py-4 text-xs leading-relaxed text-slate-500">
-        <span className="font-semibold text-slate-700">Aturan produk:</span> Nama
+      <div className="rounded-2xl border border-mint-border/80 bg-white/70 px-5 py-4 text-xs leading-relaxed text-muted">
+        <span className="font-semibold text-muted">Aturan produk:</span> Nama
         unik (tidak peka huruf besar/kecil). Kategori{' '}
         <strong>tidak dapat diubah</strong> setelah produk dibuat. Harga harus
         Rupiah bulat lebih dari 0. Produk yang sudah direferensikan stok, pesanan,
@@ -604,7 +604,7 @@ export default function AdminProductsPage() {
                 setForm((previous) => ({ ...previous, name: event.target.value }))
               }
             />
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-muted">
               Nama harus unik dan tidak boleh sama dengan produk lain (tanpa
               membedakan huruf besar/kecil).
             </p>
@@ -615,10 +615,10 @@ export default function AdminProductsPage() {
               Kategori &amp; satuan
             </label>
             {editing ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <p className="text-sm font-semibold text-slate-800">
+              <div className="rounded-xl border border-mint-border bg-mint px-4 py-3">
+                <p className="text-sm font-semibold text-ink">
                   {CATEGORY_LABELS[editing.category]}{' '}
-                  <span className="font-normal text-slate-500">
+                  <span className="font-normal text-muted">
                     · dijual per {UNIT_DISPLAY[editing.unit_label]}
                   </span>
                 </p>
@@ -637,8 +637,8 @@ export default function AdminProductsPage() {
                         className={cn(
                           'flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition',
                           active
-                            ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/10'
-                            : 'border-slate-200 bg-white hover:border-emerald-300',
+                            ? 'border-brand bg-mint/60 ring-2 ring-brand/10'
+                            : 'border-mint-border bg-white hover:border-mint-border',
                         )}
                       >
                         <input
@@ -649,16 +649,16 @@ export default function AdminProductsPage() {
                           onChange={() =>
                             setForm((previous) => ({ ...previous, category }))
                           }
-                          className="mt-1 h-4 w-4 accent-emerald-700"
+                          className="mt-1 h-4 w-4 accent-brand"
                         />
                         <span>
-                          <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                          <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                             <span aria-hidden="true">
                               {category === 'FRESH_KG' ? '🥑' : '🧊'}
                             </span>
                             {CATEGORY_LABELS[category]}
                           </span>
-                          <span className="mt-0.5 block text-xs text-slate-500">
+                          <span className="mt-0.5 block text-xs text-muted">
                             Satuan stok &amp; jual:{' '}
                             {category === 'FRESH_KG'
                               ? 'kg (kilogram)'
@@ -690,7 +690,7 @@ export default function AdminProductsPage() {
                 setForm((previous) => ({ ...previous, price: event.target.value }))
               }
             />
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-muted">
               Bilangan bulat Rupiah lebih dari 0, tanpa desimal. Per{' '}
               {form.category === 'FRESH_KG' ? 'kg' : 'pack 500 g'}.
             </p>
@@ -714,7 +714,7 @@ export default function AdminProductsPage() {
                 }))
               }
             />
-            <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-slate-500">
+            <p className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted">
               <span>Tampil di kartu katalog pelanggan (opsional).</span>
               <span className="tabular-nums">
                 {form.description.length}/{MAX_PRODUCT_DESCRIPTION_LENGTH}
@@ -724,14 +724,14 @@ export default function AdminProductsPage() {
 
           <div>
             <p className={labelClass}>Gambar produk</p>
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+            <div className="rounded-2xl border border-dashed border-mint-border bg-mint/60 p-4">
               {form.image_data ? (
                 <div className="space-y-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={form.image_data}
                     alt="Pratinjau gambar produk"
-                    className="mx-auto h-auto max-h-56 w-full max-w-xs rounded-xl border border-slate-200 bg-white object-contain p-1"
+                    className="mx-auto h-auto max-h-56 w-full max-w-xs rounded-xl border border-mint-border bg-white object-contain p-1"
                   />
                   <div className="flex flex-wrap justify-center gap-2">
                     <Button
@@ -759,7 +759,7 @@ export default function AdminProductsPage() {
                   <span className="text-2xl" aria-hidden="true">
                     🖼️
                   </span>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     Belum ada gambar produk. Katalog memakai ikon bawaan bila
                     gambar kosong.
                   </p>
@@ -784,7 +784,7 @@ export default function AdminProductsPage() {
                 className="sr-only"
               />
               {imageBusy ? (
-                <p className="mt-3 text-center text-xs font-medium text-emerald-700">
+                <p className="mt-3 text-center text-xs font-medium text-brand">
                   Mengompres gambar...
                 </p>
               ) : null}
@@ -794,14 +794,14 @@ export default function AdminProductsPage() {
                 </p>
               ) : null}
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
               JPG/PNG/WebP maks. 2 MB, dikompresi otomatis menjadi JPEG (maks.
               1280 px, target ≤ 500 KB).
             </p>
           </div>
 
           {editing ? (
-            <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 p-3.5">
+            <label className="flex items-start gap-3 rounded-2xl border border-mint-border bg-mint/60 p-3.5">
               <input
                 type="checkbox"
                 checked={form.is_active}
@@ -811,13 +811,13 @@ export default function AdminProductsPage() {
                     is_active: event.target.checked,
                   }))
                 }
-                className="mt-0.5 h-4 w-4 accent-emerald-700"
+                className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>
-                <span className="block text-sm font-semibold text-slate-900">
+                <span className="block text-sm font-semibold text-ink">
                   Produk aktif
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
+                <span className="mt-0.5 block text-xs text-muted">
                   Produk aktif tampil di katalog pelanggan. Nonaktifkan untuk
                   menyembunyikannya tanpa menghapus data.
                 </span>
@@ -825,7 +825,7 @@ export default function AdminProductsPage() {
             </label>
           ) : null}
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-mint-border/60 pt-4">
             <Button
               type="button"
               variant="outline"
@@ -854,9 +854,9 @@ export default function AdminProductsPage() {
       >
         {deleteTarget ? (
           <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-slate-700">
+            <p className="text-sm leading-relaxed text-muted">
               Anda akan menghapus permanen produk{' '}
-              <strong className="text-slate-900">{deleteTarget.name}</strong> (
+              <strong className="text-ink">{deleteTarget.name}</strong> (
               {CATEGORY_LABELS[deleteTarget.category]}). Tindakan ini tidak dapat
               dibatalkan.
             </p>
@@ -866,7 +866,7 @@ export default function AdminProductsPage() {
               digunakan, gunakan <strong>Nonaktifkan</strong>.
             </Alert>
             {deleteError ? <Alert tone="error">{deleteError}</Alert> : null}
-            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-mint-border/60 pt-4">
               <Button
                 type="button"
                 variant="outline"

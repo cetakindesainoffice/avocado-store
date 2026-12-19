@@ -1,8 +1,22 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+
+  /* Design tokens Avocadoid (DESIGN_Avocadoid.md) */
+  --color-canvas: #fafcfa;
+  --color-surface: #ffffff;
+  --color-forest: #1b4332;
+  --color-brand: #2d6a4f;
+  --color-leaf: #40916c;
+  --color-mint: #f0fdf4;
+  --color-mint-border: #b7e4c7;
+  --color-ink: #1f2937;
+  --color-muted: #4b5563;
+  --color-warn: #b45309;
+  --color-danger: #991b1b;
 }
 
 html {
@@ -10,15 +24,31 @@ html {
 }
 
 body {
-  background-color: #f5f7f1;
-  color: #1c2a21;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: #bbf7d0;
-  color: #14532d;
+  background-color: #b7e4c7;
+  color: #1b4332;
+}
+
+@layer utilities {
+  .eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .surface-card {
+    border: 1px solid color-mix(in srgb, var(--color-mint-border) 75%, transparent);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 2px rgb(27 67 50 / 0.04);
+  }
 }
 
 /* Struk pelanggan: hanya tampil di media cetak melalui portal body. */

@@ -213,13 +213,13 @@ export default function AdminOrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Pesanan
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Antrean &amp; Konfirmasi Pembayaran
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             Periksa bukti bayar, lalu konfirmasi untuk memotong stok secara FEFO
             atau batalkan tanpa memotong stok.
           </p>
@@ -247,7 +247,7 @@ export default function AdminOrdersPage() {
       {loadError ? <Alert tone="error">{loadError}</Alert> : null}
 
       <Card className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-mint-border/60 px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {FILTERS.map((item) => {
               const active = filter === item.value;
@@ -259,8 +259,8 @@ export default function AdminOrdersPage() {
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition',
                     active
-                      ? 'bg-emerald-700 text-white shadow-sm'
-                      : 'bg-slate-50 text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-100',
+                      ? 'bg-brand text-white shadow-sm'
+                      : 'bg-mint text-muted ring-1 ring-inset ring-mint-border hover:bg-mint-border/60',
                   )}
                 >
                   {item.label}
@@ -269,7 +269,7 @@ export default function AdminOrdersPage() {
                       'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
                       active
                         ? 'bg-white/20 text-white'
-                        : 'bg-white text-slate-600 ring-1 ring-inset ring-slate-200',
+                        : 'bg-white text-muted ring-1 ring-inset ring-mint-border',
                     )}
                   >
                     {counts[item.value]}
@@ -320,22 +320,22 @@ export default function AdminOrdersPage() {
                   {filteredOrders.map((order) => (
                     <tr
                       key={order.id}
-                      className="cursor-pointer transition hover:bg-emerald-50/30"
+                      className="cursor-pointer transition hover:bg-mint/30"
                       onClick={() => openOrder(order.id)}
                     >
                       <td className={tdClass}>
-                        <p className="font-mono text-xs font-bold text-emerald-800">
+                        <p className="font-mono text-xs font-bold text-brand">
                           {order.order_code}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted">
                           {formatDateTimeId(order.created_at)}
                         </p>
                       </td>
                       <td className={tdClass}>
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-semibold text-ink">
                           {order.customer_name}
                         </p>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-muted">
                           {order.customer_contact}
                         </p>
                       </td>
@@ -346,7 +346,7 @@ export default function AdminOrdersPage() {
                         {PAYMENT_LABELS[order.payment_method]}
                       </td>
                       <td
-                        className={`${tdClass} whitespace-nowrap font-semibold tabular-nums text-slate-900`}
+                        className={`${tdClass} whitespace-nowrap font-semibold tabular-nums text-ink`}
                       >
                         {formatRupiah(order.total_amount)}
                       </td>
@@ -362,7 +362,7 @@ export default function AdminOrdersPage() {
                             event.stopPropagation();
                             openOrder(order.id);
                           }}
-                          className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200 transition hover:bg-emerald-50"
+                          className="rounded-lg px-2.5 py-1.5 text-xs font-bold text-brand ring-1 ring-inset ring-mint-border transition hover:bg-mint"
                         >
                           Detail
                         </button>
@@ -408,13 +408,13 @@ export default function AdminOrdersPage() {
                 🖨️ Cetak / Simpan PDF
               </Button>
             </div>
-            <p className="text-xs leading-relaxed text-slate-500">
+            <p className="text-xs leading-relaxed text-muted">
               Pratinjau struk untuk pelanggan. Data internal (HPP, laba kotor,
               dan alokasi batch) tidak ikut dicetak.
             </p>
             {settingsLoading && !settings ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-sm text-slate-500">
-                <Spinner className="h-5 w-5 text-emerald-700" />
+              <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
+                <Spinner className="h-5 w-5 text-brand" />
                 Memuat identitas toko...
               </div>
             ) : settingsError && !settings ? (
@@ -432,7 +432,7 @@ export default function AdminOrdersPage() {
                 </Button>
               </div>
             ) : settings ? (
-              <div className="rounded-2xl bg-slate-100/80 p-4 sm:p-6">
+              <div className="rounded-2xl bg-mint-border/60/80 p-4 sm:p-6">
                 <OrderReceipt order={selectedOrder} settings={settings} />
               </div>
             ) : null}
@@ -463,7 +463,7 @@ export default function AdminOrdersPage() {
                   🧾 Cetak Struk
                 </Button>
               </div>
-              <div className="text-right text-xs text-slate-500">
+              <div className="text-right text-xs text-muted">
                 <p>Dibuat: {formatDateTimeId(selectedOrder.created_at)}</p>
                 {selectedOrder.confirmed_at ? (
                   <p>Dikonfirmasi: {formatDateTimeId(selectedOrder.confirmed_at)}</p>
@@ -473,31 +473,31 @@ export default function AdminOrdersPage() {
 
             {modalError ? <Alert tone="error">{modalError}</Alert> : null}
 
-            <div className="grid gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 text-sm sm:grid-cols-2">
+            <div className="grid gap-4 rounded-2xl border border-mint-border/80 bg-mint/50 p-4 text-sm sm:grid-cols-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Pemesan
                 </p>
-                <p className="mt-1 font-semibold text-slate-900">
+                <p className="mt-1 font-semibold text-ink">
                   {selectedOrder.customer_name}
                 </p>
-                <p className="text-slate-500">{selectedOrder.customer_contact}</p>
+                <p className="text-muted">{selectedOrder.customer_contact}</p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                   Pemenuhan
                 </p>
-                <p className="mt-1 font-semibold text-slate-900">
+                <p className="mt-1 font-semibold text-ink">
                   {FULFILLMENT_LABELS[selectedOrder.fulfillment_type]}
                 </p>
-                <p className="whitespace-pre-line text-xs leading-relaxed text-slate-500">
+                <p className="whitespace-pre-line text-xs leading-relaxed text-muted">
                   {selectedOrder.notes || 'Tidak ada catatan.'}
                 </p>
               </div>
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-slate-900">
+              <h3 className="mb-2 text-sm font-bold text-ink">
                 Item Pesanan
               </h3>
               <div className={tableWrapClass}>
@@ -516,15 +516,15 @@ export default function AdminOrdersPage() {
                       return (
                         <tr key={item.id}>
                           <td className={tdClass}>
-                            <p className="font-medium text-slate-800">
+                            <p className="font-medium text-ink">
                               {item.product_name_snapshot}
                             </p>
                             {allocations.length > 0 ? (
-                              <ul className="mt-1.5 space-y-1 text-[11px] text-slate-500">
+                              <ul className="mt-1.5 space-y-1 text-[11px] text-muted">
                                 {allocations.map((allocation) => (
                                   <li key={allocation.id}>
                                     Batch{' '}
-                                    <span className="font-mono font-semibold text-slate-700">
+                                    <span className="font-mono font-semibold text-muted">
                                       {allocation.batch_code}
                                     </span>
                                     : {allocation.qty}{' '}
@@ -543,7 +543,7 @@ export default function AdminOrdersPage() {
                             {formatQtyUnit(item.qty, item.unit_label_snapshot)}
                           </td>
                           <td
-                            className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-slate-900`}
+                            className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-ink`}
                           >
                             {formatRupiah(item.subtotal)}
                           </td>
@@ -553,12 +553,12 @@ export default function AdminOrdersPage() {
                     <tr>
                       <td
                         colSpan={3}
-                        className={`${tdClass} text-right font-semibold text-slate-600`}
+                        className={`${tdClass} text-right font-semibold text-muted`}
                       >
                         Total Tagihan
                       </td>
                       <td
-                        className={`${tdClass} whitespace-nowrap text-right text-base font-extrabold tabular-nums text-emerald-900`}
+                        className={`${tdClass} whitespace-nowrap text-right text-base font-extrabold tabular-nums text-forest`}
                       >
                         {formatRupiah(selectedOrder.total_amount)}
                       </td>
@@ -567,7 +567,7 @@ export default function AdminOrdersPage() {
                 </table>
               </div>
               {selectedOrder.status === 'CONFIRMED' ? (
-                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-xl bg-emerald-50/60 px-4 py-3 text-xs text-emerald-900 ring-1 ring-inset ring-emerald-100">
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-xl bg-mint/60 px-4 py-3 text-xs text-forest ring-1 ring-inset ring-mint-border">
                   <span>
                     HPP aktual:{' '}
                     <strong className="font-bold">
@@ -587,27 +587,27 @@ export default function AdminOrdersPage() {
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-slate-900">
+              <h3 className="mb-2 text-sm font-bold text-ink">
                 Bukti Pembayaran
               </h3>
               {selectedOrder.payment_method === 'CASH_AT_STORE' ? (
-                <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                <p className="rounded-xl border border-mint-border bg-mint px-4 py-3 text-sm text-muted">
                   Metode <strong>Bayar di Toko</strong> — tidak memerlukan bukti
                   unggah. Konfirmasi setelah pelanggan membayar/mengambil pesanan.
                 </p>
               ) : selectedOrder.payment_proof_url_or_data ? (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
+                <div className="rounded-2xl border border-mint-border bg-mint/50 p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={selectedOrder.payment_proof_url_or_data}
                     alt={`Bukti pembayaran ${selectedOrder.order_code}`}
-                    className="max-h-72 w-auto max-w-full rounded-xl border border-slate-200 bg-white object-contain p-1"
+                    className="max-h-72 w-auto max-w-full rounded-xl border border-mint-border bg-white object-contain p-1"
                   />
                   <a
                     href={selectedOrder.payment_proof_url_or_data}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-block text-xs font-semibold text-emerald-700 hover:underline"
+                    className="mt-2 inline-block text-xs font-semibold text-brand hover:underline"
                   >
                     Buka gambar di tab baru ↗
                   </a>
@@ -620,8 +620,8 @@ export default function AdminOrdersPage() {
             </div>
 
             {selectedOrder.status === 'PENDING' ? (
-              <div className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
-                <p className="text-xs leading-relaxed text-emerald-900/80">
+              <div className="space-y-3 rounded-2xl border border-mint-border bg-mint/40 p-4">
+                <p className="text-xs leading-relaxed text-forest/80">
                   <strong>Konfirmasi / Terima</strong> akan memotong stok dengan
                   FEFO dan mencatat penjualan. Jika stok tidak mencukupi, seluruh
                   konfirmasi dibatalkan tanpa mengubah data. <strong>Tolak /
@@ -676,7 +676,7 @@ export default function AdminOrdersPage() {
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
+              <div className="rounded-xl border border-mint-border bg-mint px-4 py-3 text-xs text-muted">
                 Pesanan berstatus{' '}
                 <strong>{ORDER_STATUS_LABELS[selectedOrder.status]}</strong> dan
                 bersifat final.

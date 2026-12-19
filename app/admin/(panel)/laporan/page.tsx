@@ -175,13 +175,13 @@ export default function AdminReportsPage() {
       {/* Header & kontrol (tidak ikut tercetak) */}
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Laporan
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Laporan Penjualan, Susut &amp; Stok
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <p className="mt-1 max-w-2xl text-sm text-muted">
             Rekap omzet, HPP, laba kotor, konversi, dan Nilai Susut berdasarkan
             waktu Indonesia Barat (WIB). Nilai Susut selalu ditampilkan terpisah.
           </p>
@@ -228,10 +228,10 @@ export default function AdminReportsPage() {
       <Card className="no-print p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Jenis periode
             </p>
-            <div className="mt-2 inline-flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">
+            <div className="mt-2 inline-flex flex-wrap gap-1 rounded-2xl bg-mint-border/60 p-1">
               {PERIOD_TABS.map((item) => {
                 const active = periodType === item.value;
                 return (
@@ -242,8 +242,8 @@ export default function AdminReportsPage() {
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition',
                       active
-                        ? 'bg-white text-emerald-800 shadow-sm ring-1 ring-slate-200'
-                        : 'text-slate-500 hover:text-slate-800',
+                        ? 'bg-white text-brand shadow-sm ring-1 ring-mint-border'
+                        : 'text-muted hover:text-ink',
                     )}
                   >
                     <span aria-hidden="true">{item.icon}</span>
@@ -259,7 +259,7 @@ export default function AdminReportsPage() {
               <div>
                 <label
                   htmlFor="report-date"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                 >
                   Tanggal laporan (WIB)
                 </label>
@@ -276,7 +276,7 @@ export default function AdminReportsPage() {
               <div>
                 <label
                   htmlFor="report-month"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                 >
                   Bulan laporan (WIB)
                 </label>
@@ -293,7 +293,7 @@ export default function AdminReportsPage() {
               <div>
                 <label
                   htmlFor="report-year"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted"
                 >
                   Tahun laporan (WIB)
                 </label>
@@ -312,14 +312,14 @@ export default function AdminReportsPage() {
             ) : null}
             {periodType === 'custom' ? (
               <div>
-                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
                   Rentang tanggal laporan (WIB)
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label
                       htmlFor="report-start-date"
-                      className="mb-1 block text-[11px] font-medium text-slate-500"
+                      className="mb-1 block text-[11px] font-medium text-muted"
                     >
                       Tanggal mulai
                     </label>
@@ -334,7 +334,7 @@ export default function AdminReportsPage() {
                   <div>
                     <label
                       htmlFor="report-end-date"
-                      className="mb-1 block text-[11px] font-medium text-slate-500"
+                      className="mb-1 block text-[11px] font-medium text-muted"
                     >
                       Tanggal akhir
                     </label>
@@ -356,7 +356,7 @@ export default function AdminReportsPage() {
             ) : null}
           </div>
         </div>
-        <p className="mt-4 rounded-xl bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-900/80 ring-1 ring-inset ring-emerald-100">
+        <p className="mt-4 rounded-xl bg-mint/70 px-4 py-3 text-xs leading-relaxed text-forest/80 ring-1 ring-inset ring-mint-border">
           <strong>Dasar perhitungan:</strong> penjualan dihitung dari{' '}
           <span className="font-mono">confirmed_at</span> pesanan berstatus
           Dikonfirmasi; susut dari <span className="font-mono">logged_at</span>;
@@ -382,15 +382,15 @@ export default function AdminReportsPage() {
           aria-busy={loading}
         >
           {/* Kop laporan */}
-          <div className="print-card flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white px-5 py-5 shadow-sm sm:px-6">
+          <div className="print-card flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-mint-border/80 bg-white px-5 py-5 shadow-sm sm:px-6">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
                 {report.store_name}
               </p>
-              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
+              <h2 className="mt-1 text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
                 Laporan {report.label}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Periode:{' '}
                 {periodValueLabel(
                   periodType,
@@ -402,12 +402,12 @@ export default function AdminReportsPage() {
                 )}
               </p>
             </div>
-            <div className="text-left text-xs text-slate-500 sm:text-right">
+            <div className="text-left text-xs text-muted sm:text-right">
               <p>
-                Dibuat: <span className="font-medium text-slate-700">{formatDateTimeId(report.generated_at)}</span>
+                Dibuat: <span className="font-medium text-muted">{formatDateTimeId(report.generated_at)}</span>
               </p>
               <p className="mt-0.5">
-                Zona waktu: <span className="font-medium text-slate-700">WIB (UTC+7)</span>
+                Zona waktu: <span className="font-medium text-muted">WIB (UTC+7)</span>
               </p>
               <p className="mt-0.5">
                 Berkas: <span className="font-mono text-[11px]">laporan-{report.file_part}</span>
@@ -418,36 +418,36 @@ export default function AdminReportsPage() {
           {/* Ringkasan utama */}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <Card className="print-card p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                 Omzet
               </p>
-              <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+              <p className="mt-2 text-2xl font-extrabold tracking-tight text-ink">
                 {formatRupiah(report.summary.omzet)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 {report.summary.transaction_count} transaksi terkonfirmasi
               </p>
             </Card>
             <Card className="print-card p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                 HPP / Modal Terjual
               </p>
-              <p className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+              <p className="mt-2 text-2xl font-extrabold tracking-tight text-ink">
                 {formatRupiah(report.summary.hpp)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Total unit terjual: {report.summary.fresh_kg_sold} kg segar ·{' '}
                 {report.summary.frozen_packs_sold} pack frozen
               </p>
             </Card>
-            <Card className="print-card border-emerald-200/80 bg-emerald-50/40 p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700/70">
+            <Card className="print-card border-mint-border/80 bg-mint/40 p-5">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-brand/70">
                 Estimasi Laba Kotor
               </p>
-              <p className="mt-2 text-2xl font-extrabold tracking-tight text-emerald-900">
+              <p className="mt-2 text-2xl font-extrabold tracking-tight text-forest">
                 {formatRupiah(report.summary.gross_profit)}
               </p>
-              <p className="mt-1 text-xs text-emerald-900/60">
+              <p className="mt-1 text-xs text-forest/60">
                 Omzet − HPP (belum termasuk biaya operasional)
               </p>
             </Card>
@@ -469,28 +469,28 @@ export default function AdminReportsPage() {
           </div>
 
           {/* Metrik pendukung */}
-          <div className="print-card flex flex-wrap gap-x-6 gap-y-2 rounded-2xl border border-slate-200/80 bg-white px-5 py-4 text-xs text-slate-600 shadow-sm sm:px-6">
+          <div className="print-card flex flex-wrap gap-x-6 gap-y-2 rounded-2xl border border-mint-border/80 bg-white px-5 py-4 text-xs text-muted shadow-sm sm:px-6">
             <span>
               Konversi masuk:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-ink">
                 {report.summary.conversion_kg} kg
               </strong>
             </span>
             <span>
               Hasil konversi:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-ink">
                 {report.summary.conversion_packs} pack frozen
               </strong>
             </span>
             <span>
               Unit segar terjual:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-ink">
                 {report.summary.fresh_kg_sold} kg
               </strong>
             </span>
             <span>
               Unit frozen terjual:{' '}
-              <strong className="text-slate-900">
+              <strong className="text-ink">
                 {report.summary.frozen_packs_sold} pack
               </strong>
             </span>
@@ -498,12 +498,12 @@ export default function AdminReportsPage() {
 
           {/* Rincian penjualan */}
           <Card className="print-card overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-mint-border/60 px-5 py-4 sm:px-6">
               <div>
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 className="text-base font-extrabold text-ink">
                   Rincian Penjualan
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-muted">
                   {report.transactions.length} transaksi terkonfirmasi berdasarkan
                   tanggal konfirmasi admin (WIB).
                 </p>
@@ -537,15 +537,15 @@ export default function AdminReportsPage() {
                             {formatDateTimeId(trx.order.confirmed_at)}
                           </td>
                           <td className={tdClass}>
-                            <span className="font-mono text-xs font-bold text-emerald-800">
+                            <span className="font-mono text-xs font-bold text-brand">
                               {trx.order.order_code}
                             </span>
                           </td>
                           <td className={tdClass}>
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-semibold text-ink">
                               {trx.order.customer_name}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-muted">
                               {trx.order.customer_contact}
                             </p>
                           </td>
@@ -556,16 +556,16 @@ export default function AdminReportsPage() {
                             <ul className="space-y-1.5">
                               {trx.items.map((item, index) => (
                                 <li key={`${trx.order.id}-${index}`}>
-                                  <span className="font-semibold text-slate-800">
+                                  <span className="font-semibold text-ink">
                                     {item.product_name}
                                   </span>{' '}
                                   — {formatQtyUnit(item.qty, item.unit_label)} @{' '}
                                   {formatRupiah(item.unit_price)}{' '}
-                                  <span className="text-slate-500">
+                                  <span className="text-muted">
                                     = {formatRupiah(item.subtotal)}
                                   </span>
                                   {item.allocations.length > 0 ? (
-                                    <span className="mt-0.5 block text-[11px] text-slate-500">
+                                    <span className="mt-0.5 block text-[11px] text-muted">
                                       FEFO:{' '}
                                       {item.allocations
                                         .map(
@@ -579,28 +579,28 @@ export default function AdminReportsPage() {
                               ))}
                             </ul>
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-slate-900`}>
+                          <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-ink`}>
                             {formatRupiah(trx.order.total_amount)}
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-slate-700`}>
+                          <td className={`${tdClass} whitespace-nowrap text-right tabular-nums text-muted`}>
                             {formatRupiah(trx.hpp)}
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-emerald-800`}>
+                          <td className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-brand`}>
                             {formatRupiah(trx.gross_profit)}
                           </td>
                         </tr>
                       ))}
-                      <tr className="bg-slate-50/80 font-bold">
-                        <td colSpan={5} className={`${tdClass} text-right font-bold text-slate-800`}>
+                      <tr className="bg-mint/80 font-bold">
+                        <td colSpan={5} className={`${tdClass} text-right font-bold text-ink`}>
                           TOTAL
                         </td>
-                        <td className={`${tdClass} whitespace-nowrap text-right font-extrabold tabular-nums text-slate-900`}>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-extrabold tabular-nums text-ink`}>
                           {formatRupiah(report.summary.omzet)}
                         </td>
-                        <td className={`${tdClass} whitespace-nowrap text-right font-bold tabular-nums text-slate-800`}>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-bold tabular-nums text-ink`}>
                           {formatRupiah(report.summary.hpp)}
                         </td>
-                        <td className={`${tdClass} whitespace-nowrap text-right font-extrabold tabular-nums text-emerald-900`}>
+                        <td className={`${tdClass} whitespace-nowrap text-right font-extrabold tabular-nums text-forest`}>
                           {formatRupiah(report.summary.gross_profit)}
                         </td>
                       </tr>
@@ -650,10 +650,10 @@ export default function AdminReportsPage() {
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
                             {formatDateTimeId(waste.logged_at)}
                           </td>
-                          <td className={`${tdClass} font-medium text-slate-800`}>
+                          <td className={`${tdClass} font-medium text-ink`}>
                             {waste.product_name}
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-slate-700`}>
+                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-muted`}>
                             {waste.batch_code}
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
@@ -684,11 +684,11 @@ export default function AdminReportsPage() {
 
           {/* Rincian konversi */}
           <Card className="print-card overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h3 className="text-base font-extrabold text-slate-900">
+            <div className="border-b border-mint-border/60 px-5 py-4 sm:px-6">
+              <h3 className="text-base font-extrabold text-ink">
                 Rincian Konversi Segar → Frozen 500 g
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted">
                 {report.conversions.length} konversi berdasarkan waktu konversi
                 (WIB). Modal per pack = round(qty kg × modal/kg ÷ jumlah pack).
               </p>
@@ -721,38 +721,38 @@ export default function AdminReportsPage() {
                             {formatDateTimeId(conversion.converted_at)}
                           </td>
                           <td className={`${tdClass} text-xs`}>
-                            <p className="font-medium text-slate-800">
+                            <p className="font-medium text-ink">
                               {conversion.source_product_name}
                             </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-slate-500">
+                            <p className="mt-0.5 font-mono text-[11px] text-muted">
                               {conversion.source_batch_code}
                             </p>
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
                             {conversion.source_qty_kg} kg
                           </td>
-                          <td className={`${tdClass} text-xs font-medium text-slate-800`}>
+                          <td className={`${tdClass} text-xs font-medium text-ink`}>
                             {conversion.target_product_name}
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-xs font-semibold text-sky-900`}>
                             {conversion.output_qty_500g} pack
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-slate-700`}>
+                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-muted`}>
                             {conversion.output_batch_code}
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
                             {formatDateId(conversion.new_expiry_date)}
                           </td>
-                          <td className={`${tdClass} text-xs text-slate-500`}>
+                          <td className={`${tdClass} text-xs text-muted`}>
                             {conversion.notes || '—'}
                           </td>
                         </tr>
                       ))}
-                      <tr className="bg-slate-50/80 font-bold">
-                        <td colSpan={2} className={`${tdClass} text-right font-bold text-slate-800`}>
+                      <tr className="bg-mint/80 font-bold">
+                        <td colSpan={2} className={`${tdClass} text-right font-bold text-ink`}>
                           TOTAL
                         </td>
-                        <td className={`${tdClass} whitespace-nowrap font-extrabold text-slate-900`}>
+                        <td className={`${tdClass} whitespace-nowrap font-extrabold text-ink`}>
                           {report.summary.conversion_kg} kg
                         </td>
                         <td className={tdClass} />
@@ -770,11 +770,11 @@ export default function AdminReportsPage() {
 
           {/* Stok saat ini */}
           <Card className="print-card overflow-hidden">
-            <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-              <h3 className="text-base font-extrabold text-slate-900">
+            <div className="border-b border-mint-border/60 px-5 py-4 sm:px-6">
+              <h3 className="text-base font-extrabold text-ink">
                 Stok Saat Ini (Posisi Ketika Laporan Dibuat)
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-muted">
                 Semua batch dengan sisa stok &gt; 0, termasuk batch yang sudah
                 kedaluwarsa dan menunggu dicatat sebagai susut.
               </p>
@@ -809,10 +809,10 @@ export default function AdminReportsPage() {
                               : undefined
                           }
                         >
-                          <td className={`${tdClass} font-medium text-slate-800`}>
+                          <td className={`${tdClass} font-medium text-ink`}>
                             {row.product_name}
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-slate-700`}>
+                          <td className={`${tdClass} whitespace-nowrap font-mono text-xs text-muted`}>
                             {row.batch.batch_code}
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
@@ -821,7 +821,7 @@ export default function AdminReportsPage() {
                           <td className={`${tdClass} whitespace-nowrap text-xs`}>
                             {formatDateId(row.batch.expiry_date)}
                           </td>
-                          <td className={`${tdClass} whitespace-nowrap text-right text-xs font-semibold text-slate-900`}>
+                          <td className={`${tdClass} whitespace-nowrap text-right text-xs font-semibold text-ink`}>
                             {formatQtyUnit(row.batch.remaining_qty, row.unit_label)}
                           </td>
                           <td className={`${tdClass} whitespace-nowrap text-right text-xs tabular-nums`}>
@@ -852,8 +852,8 @@ export default function AdminReportsPage() {
             </div>
           </Card>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white/70 px-5 py-4 text-[11px] leading-relaxed text-slate-500">
-            <strong className="text-slate-700">Catatan laporan:</strong> Omzet dan
+          <div className="rounded-2xl border border-mint-border/80 bg-white/70 px-5 py-4 text-[11px] leading-relaxed text-muted">
+            <strong className="text-muted">Catatan laporan:</strong> Omzet dan
             laba kotor hanya berasal dari pesanan berstatus Dikonfirmasi. Pesanan
             Menunggu Konfirmasi dan Dibatalkan tidak dihitung. Nilai Susut
             merupakan estimasi kerugian modal (qty × modal batch) dan disajikan

@@ -96,21 +96,23 @@ function StatusContent() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="rounded-3xl bg-gradient-to-br from-emerald-900 to-emerald-700 px-6 py-8 text-white shadow-lg shadow-emerald-900/10 sm:px-9">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-lime-200">
-          Status Pesanan
-        </p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Cek perkembangan pesanan Anda
-        </h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-50/90">
-          Masukkan kode pesanan yang Anda terima setelah checkout (contoh:
-          AVC-261217-AB12). Kode tidak peka huruf besar/kecil.
-        </p>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-8 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
+        <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-leaf/25 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-lime-300/10 blur-2xl" />
+        <div className="relative">
+          <p className="eyebrow text-mint/60">Status Pesanan</p>
+          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Cek perkembangan pesanan Anda
+          </h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-mint/75">
+            Masukkan kode pesanan yang Anda terima setelah checkout (contoh:
+            AVC-261217-AB12). Kode tidak peka huruf besar/kecil.
+          </p>
+        </div>
       </div>
 
-      <Card className="mt-6 p-5 sm:p-6">
+      <Card className="mt-5 p-5 sm:p-6">
         <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
           <div className="flex-1">
             <label htmlFor="order-code" className="sr-only">
@@ -127,7 +129,7 @@ function StatusContent() {
               spellCheck={false}
             />
           </div>
-          <Button type="submit" loading={loading} className="sm:w-40">
+          <Button type="submit" loading={loading} className="sm:w-44">
             {loading ? 'Mencari...' : 'Cek Pesanan'}
           </Button>
         </form>
@@ -149,15 +151,15 @@ function StatusContent() {
 
       {order ? (
         <Card className="mt-6 overflow-hidden">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 bg-slate-50/60 px-5 py-5 sm:px-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-mint-border/60 bg-mint/40 px-5 py-5 sm:px-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-leaf">
                 Kode Pesanan
               </p>
-              <p className="mt-1 font-mono text-xl font-extrabold tracking-wider text-emerald-900">
+              <p className="mt-1 font-mono text-xl font-extrabold tracking-wider text-forest">
                 {order.order_code}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Dibuat {formatDateTimeId(order.created_at)}
               </p>
             </div>
@@ -166,7 +168,7 @@ function StatusContent() {
                 {ORDER_STATUS_LABELS[order.status]}
               </Badge>
               {order.confirmed_at ? (
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-muted">
                   Dikonfirmasi {formatDateTimeId(order.confirmed_at)}
                 </p>
               ) : null}
@@ -195,48 +197,48 @@ function StatusContent() {
             ) : null}
 
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="rounded-2xl border border-mint-border/60 bg-mint/25 p-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-leaf">
                   Pemesan
                 </dt>
-                <dd className="mt-1 font-semibold text-slate-800">
+                <dd className="mt-1 font-semibold text-ink">
                   {order.customer_name}
                 </dd>
-                <dd className="text-slate-500">{order.customer_contact}</dd>
+                <dd className="text-muted">{order.customer_contact}</dd>
               </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="rounded-2xl border border-mint-border/60 bg-mint/25 p-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-leaf">
                   Pemenuhan
                 </dt>
-                <dd className="mt-1 font-semibold text-slate-800">
+                <dd className="mt-1 font-semibold text-ink">
                   {FULFILLMENT_LABELS[order.fulfillment_type]}
                 </dd>
                 {order.notes ? (
-                  <dd className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-500">
+                  <dd className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted">
                     {order.notes}
                   </dd>
                 ) : null}
               </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="rounded-2xl border border-mint-border/60 bg-mint/25 p-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-leaf">
                   Metode Pembayaran
                 </dt>
-                <dd className="mt-1 font-semibold text-slate-800">
+                <dd className="mt-1 font-semibold text-ink">
                   {PAYMENT_LABELS[order.payment_method]}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <div className="rounded-2xl border border-mint-border/60 bg-mint/25 p-4">
+                <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-leaf">
                   Total Tagihan
                 </dt>
-                <dd className="mt-1 text-lg font-extrabold text-emerald-900">
+                <dd className="mt-1 text-lg font-extrabold tabular-nums text-forest">
                   {formatRupiah(order.total_amount)}
                 </dd>
               </div>
             </dl>
 
             <div>
-              <h2 className="mb-3 text-sm font-bold text-slate-900">
+              <h2 className="mb-3 text-sm font-bold text-forest">
                 Rincian Item
               </h2>
               <div className={tableWrapClass}>
@@ -252,7 +254,7 @@ function StatusContent() {
                   <tbody>
                     {order.items.map((item) => (
                       <tr key={item.id}>
-                        <td className={`${tdClass} font-medium text-slate-800`}>
+                        <td className={`${tdClass} font-medium text-ink`}>
                           {item.product_name_snapshot}
                         </td>
                         <td className={tdClass}>
@@ -263,7 +265,7 @@ function StatusContent() {
                           {formatQtyUnit(item.qty, item.unit_label_snapshot)}
                         </td>
                         <td
-                          className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-slate-900`}
+                          className={`${tdClass} whitespace-nowrap text-right font-semibold tabular-nums text-ink`}
                         >
                           {formatRupiah(item.subtotal)}
                         </td>
@@ -272,12 +274,12 @@ function StatusContent() {
                     <tr>
                       <td
                         colSpan={3}
-                        className={`${tdClass} text-right font-semibold text-slate-700`}
+                        className={`${tdClass} text-right font-semibold text-muted`}
                       >
                         Total
                       </td>
                       <td
-                        className={`${tdClass} whitespace-nowrap text-right text-base font-extrabold tabular-nums text-emerald-900`}
+                        className={`${tdClass} whitespace-nowrap text-right text-base font-extrabold tabular-nums text-forest`}
                       >
                         {formatRupiah(order.total_amount)}
                       </td>
@@ -290,19 +292,19 @@ function StatusContent() {
             {order.payment_proof_url_or_data &&
             order.payment_method !== 'CASH_AT_STORE' ? (
               <div>
-                <h2 className="mb-3 text-sm font-bold text-slate-900">
+                <h2 className="mb-3 text-sm font-bold text-forest">
                   Bukti Pembayaran
                 </h2>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={order.payment_proof_url_or_data}
                   alt="Bukti pembayaran pesanan"
-                  className="max-h-64 w-auto max-w-full rounded-xl border border-slate-200 bg-slate-50 object-contain p-1"
+                  className="max-h-64 w-auto max-w-full rounded-xl border border-mint-border bg-mint/40 object-contain p-1"
                 />
               </div>
             ) : null}
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-slate-200 pt-5">
+            <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-mint-border pt-5">
               <Button
                 type="button"
                 variant="outline"
@@ -314,7 +316,7 @@ function StatusContent() {
               </Button>
               <Link
                 href="/#katalog"
-                className="text-sm font-semibold text-emerald-700 hover:underline"
+                className="text-sm font-semibold text-brand hover:underline"
               >
                 Pesan lagi di katalog →
               </Link>

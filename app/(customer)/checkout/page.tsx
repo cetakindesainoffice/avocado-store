@@ -209,7 +209,7 @@ export default function CheckoutPage() {
 
   if (loading || !cartLoaded) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <PageLoading label="Menyiapkan halaman checkout..." />
       </div>
     );
@@ -217,10 +217,10 @@ export default function CheckoutPage() {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
         <Alert tone="error">{loadError}</Alert>
         <div className="mt-4">
-          <Link href="/" className="text-sm font-semibold text-emerald-700 hover:underline">
+          <Link href="/" className="text-sm font-semibold text-brand hover:underline">
             ← Kembali ke katalog
           </Link>
         </div>
@@ -229,22 +229,39 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-7 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
+        <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-leaf/25 blur-2xl" />
+        <div className="relative">
           <Link
             href="/#keranjang"
-            className="text-xs font-semibold text-emerald-700 hover:underline"
+            className="text-xs font-semibold text-mint/75 transition hover:text-white"
           >
             ← Kembali ke keranjang
           </Link>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <p className="eyebrow mt-4 text-mint/60">Checkout</p>
+          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
             Checkout Pesanan
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mint/75">
             Lengkapi data pemesan dan pilih metode pembayaran. Stok baru dipotong
             setelah admin mengonfirmasi pesanan.
           </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold">
+            {['Data pemesan', 'Metode pembayaran', 'Konfirmasi admin'].map(
+              (step, index) => (
+                <span
+                  key={step}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 text-mint/85 ring-1 ring-inset ring-white/10"
+                >
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[9px] font-bold text-white">
+                    {index + 1}
+                  </span>
+                  {step}
+                </span>
+              ),
+            )}
+          </div>
         </div>
       </div>
 
@@ -256,7 +273,7 @@ export default function CheckoutPage() {
             action={
               <Link
                 href="/#katalog"
-                className="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest"
               >
                 Pilih Produk
               </Link>
@@ -266,7 +283,7 @@ export default function CheckoutPage() {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]"
+          className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_370px]"
           noValidate
         >
           <div className="space-y-6">
@@ -274,10 +291,10 @@ export default function CheckoutPage() {
 
             {/* Data pemesan */}
             <Card className="p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-forest">
                 1. Data Pemesan
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted">
                 Kami hanya memakai data ini untuk memproses pesanan Anda.
               </p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -322,8 +339,8 @@ export default function CheckoutPage() {
                         className={cn(
                           'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition',
                           active
-                            ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/10'
-                            : 'border-slate-200 bg-white hover:border-emerald-300',
+                            ? 'border-brand bg-mint ring-2 ring-brand/10'
+                            : 'border-mint-border/70 bg-white hover:border-brand/35',
                         )}
                       >
                         <input
@@ -332,13 +349,13 @@ export default function CheckoutPage() {
                           value={value}
                           checked={active}
                           onChange={() => setFulfillment(value)}
-                          className="mt-1 h-4 w-4 accent-emerald-700"
+                          className="mt-1 h-4 w-4 accent-[#2d6a4f]"
                         />
                         <span>
-                          <span className="block text-sm font-semibold text-slate-900">
+                          <span className="block text-sm font-semibold text-ink">
                             {FULFILLMENT_LABELS[value]}
                           </span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                          <span className="mt-0.5 block text-xs leading-relaxed text-muted">
                             {value === 'PICKUP'
                               ? 'Ambil sendiri pesanan di toko setelah dikonfirmasi.'
                               : 'Pesanan diantar; tulis alamat lengkap di catatan.'}
@@ -373,10 +390,10 @@ export default function CheckoutPage() {
 
             {/* Metode pembayaran */}
             <Card className="p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-forest">
                 2. Metode Pembayaran
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-muted">
                 Pilih salah satu metode di bawah ini.
               </p>
               <div className="mt-5 grid gap-3">
@@ -388,8 +405,8 @@ export default function CheckoutPage() {
                       className={cn(
                         'flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition',
                         active
-                          ? 'border-emerald-600 bg-emerald-50/60 ring-2 ring-emerald-600/10'
-                          : 'border-slate-200 bg-white hover:border-emerald-300',
+                          ? 'border-brand bg-mint ring-2 ring-brand/10'
+                          : 'border-mint-border/70 bg-white hover:border-brand/35',
                       )}
                     >
                       <input
@@ -402,10 +419,10 @@ export default function CheckoutPage() {
                           setSubmitError(null);
                           if (option.value === 'CASH_AT_STORE') removeProof();
                         }}
-                        className="mt-1 h-4 w-4 accent-emerald-700"
+                        className="mt-1 h-4 w-4 accent-[#2d6a4f]"
                       />
                       <span className="flex-1">
-                        <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                        <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                           <span aria-hidden="true">{option.icon}</span>
                           {PAYMENT_LABELS[option.value]}
                           {option.value === 'CASH_AT_STORE' ? (
@@ -414,7 +431,7 @@ export default function CheckoutPage() {
                             <Badge tone="amber">Wajib bukti</Badge>
                           )}
                         </span>
-                        <span className="mt-0.5 block text-xs leading-relaxed text-slate-500">
+                        <span className="mt-0.5 block text-xs leading-relaxed text-muted">
                           {option.description}
                         </span>
                       </span>
@@ -423,40 +440,40 @@ export default function CheckoutPage() {
                 })}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4 sm:p-5">
+              <div className="mt-5 rounded-2xl border border-mint-border/70 bg-mint/40 p-4 sm:p-5">
                 {paymentMethod === 'TRANSFER' && settings ? (
                   <div>
-                    <h3 className="text-sm font-bold text-emerald-950">
+                    <h3 className="text-sm font-bold text-forest">
                       Informasi Transfer Bank
                     </h3>
                     <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-                      <div className="rounded-xl bg-white p-3 ring-1 ring-emerald-100">
-                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <div className="rounded-xl bg-white p-3 ring-1 ring-mint-border/70">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                           Bank
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-slate-800">
+                        <dd className="mt-0.5 font-semibold text-ink">
                           {settings.bank_name || '-'}
                         </dd>
                       </div>
-                      <div className="rounded-xl bg-white p-3 ring-1 ring-emerald-100">
-                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <div className="rounded-xl bg-white p-3 ring-1 ring-mint-border/70">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                           Nomor Rekening
                         </dt>
-                        <dd className="mt-0.5 font-mono text-base font-bold tracking-wider text-emerald-800">
+                        <dd className="mt-0.5 font-mono text-base font-bold tracking-wider text-brand">
                           {settings.bank_account_number || '-'}
                         </dd>
                       </div>
-                      <div className="rounded-xl bg-white p-3 ring-1 ring-emerald-100">
-                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      <div className="rounded-xl bg-white p-3 ring-1 ring-mint-border/70">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">
                           Atas Nama
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-slate-800">
+                        <dd className="mt-0.5 font-semibold text-ink">
                           {settings.bank_account_holder || '-'}
                         </dd>
                       </div>
                     </dl>
                     {settings.payment_instructions ? (
-                      <p className="mt-3 text-xs leading-relaxed text-emerald-900/70">
+                      <p className="mt-3 text-xs leading-relaxed text-muted">
                         {settings.payment_instructions}
                       </p>
                     ) : null}
@@ -465,7 +482,7 @@ export default function CheckoutPage() {
 
                 {paymentMethod === 'QRIS' && settings ? (
                   <div>
-                    <h3 className="text-sm font-bold text-emerald-950">
+                    <h3 className="text-sm font-bold text-forest">
                       Informasi Pembayaran QRIS
                     </h3>
                     <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
@@ -474,14 +491,14 @@ export default function CheckoutPage() {
                         <img
                           src={settings.qris_image_data}
                           alt="Gambar QRIS toko"
-                          className="h-auto w-44 rounded-xl border border-emerald-100 bg-white object-contain shadow-sm"
+                          className="h-auto w-44 rounded-xl border border-mint-border bg-white object-contain shadow-sm"
                         />
                       ) : (
-                        <div className="flex h-44 w-44 items-center justify-center rounded-xl border border-dashed border-emerald-200 bg-white p-3 text-center text-xs text-slate-400">
+                        <div className="flex h-44 w-44 items-center justify-center rounded-xl border border-dashed border-mint-border bg-white p-3 text-center text-xs text-muted">
                           Gambar QRIS belum diatur admin.
                         </div>
                       )}
-                      <p className="text-xs leading-relaxed text-emerald-900/70">
+                      <p className="text-xs leading-relaxed text-muted">
                         Scan QRIS di atas menggunakan aplikasi pembayaran Anda,
                         lalu simpan bukti pembayaran dan unggah di bawah.
                         {settings.payment_instructions
@@ -494,16 +511,16 @@ export default function CheckoutPage() {
 
                 {paymentMethod === 'CASH_AT_STORE' && settings ? (
                   <div>
-                    <h3 className="text-sm font-bold text-emerald-950">
+                    <h3 className="text-sm font-bold text-forest">
                       Bayar di Toko
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-emerald-900/70">
+                    <p className="mt-2 text-xs leading-relaxed text-muted">
                       Pesanan akan disiapkan dan dibayar tunai saat Anda datang ke
                       toko. Admin tetap akan mengonfirmasi pesanan sebelum stok
                       dipotong.
                     </p>
                     {settings.address || settings.phone ? (
-                      <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                      <p className="mt-3 text-xs leading-relaxed text-muted">
                         {settings.address ? (
                           <>
                             <span className="font-semibold">Alamat:</span>{' '}
@@ -528,18 +545,18 @@ export default function CheckoutPage() {
                   <label htmlFor="payment-proof" className={labelClass}>
                     Bukti pembayaran <span className="text-rose-500">*</span>
                   </label>
-                  <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+                  <div className="rounded-2xl border border-dashed border-mint-border bg-mint/40 p-4">
                     {proofDataUrl ? (
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={proofDataUrl}
                           alt="Pratinjau bukti pembayaran"
-                          className="max-h-56 w-auto max-w-full rounded-xl border border-slate-200 bg-white object-contain p-1"
+                          className="max-h-56 w-auto max-w-full rounded-xl border border-mint-border bg-white object-contain p-1"
                         />
                         <div className="space-y-2">
                           <Badge tone="green">Bukti siap diunggah</Badge>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-muted">
                             Gambar sudah dikompresi otomatis agar hemat penyimpanan.
                           </p>
                           <div className="flex flex-wrap gap-2">
@@ -573,16 +590,16 @@ export default function CheckoutPage() {
                           accept="image/jpeg,image/png,image/webp"
                           onChange={handleProofChange}
                           disabled={compressing}
-                          className="block w-full cursor-pointer text-sm text-slate-600 file:mr-4 file:cursor-pointer file:rounded-xl file:border-0 file:bg-emerald-700 file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="block w-full cursor-pointer text-sm text-muted file:mr-4 file:cursor-pointer file:rounded-xl file:border-0 file:bg-brand file:px-4 file:py-2.5 file:text-sm file:font-semibold file:text-white hover:file:bg-forest disabled:cursor-not-allowed disabled:opacity-60"
                         />
-                        <p className="mt-2 text-xs text-slate-500">
+                        <p className="mt-2 text-xs text-muted">
                           Format JPG, PNG, atau WebP · maksimum 2 MB · akan
                           dikompresi otomatis.
                         </p>
                       </div>
                     )}
                     {compressing ? (
-                      <p className="mt-3 text-xs font-medium text-emerald-700">
+                      <p className="mt-3 text-xs font-medium text-brand">
                         Memproses gambar...
                       </p>
                     ) : null}
@@ -600,7 +617,7 @@ export default function CheckoutPage() {
           {/* Ringkasan pesanan */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
             <Card className="p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-forest">
                 Ringkasan Pesanan
               </h2>
               <div className="mt-4 space-y-3">
@@ -610,32 +627,32 @@ export default function CheckoutPage() {
                   return (
                     <div
                       key={row.product_id}
-                      className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5"
+                      className="rounded-2xl border border-mint-border/60 bg-mint/30 p-3.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-ink">
                             {product?.name ?? 'Produk tidak tersedia'}
                           </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
+                          <p className="mt-0.5 text-xs text-muted">
                             {product
                               ? `${formatRupiah(product.price)} / ${unitDisplayLabel(product.unit_label)}`
                               : '-'}
                           </p>
                         </div>
                         {product ? (
-                          <p className="whitespace-nowrap text-sm font-bold tabular-nums text-slate-900">
+                          <p className="whitespace-nowrap text-sm font-bold tabular-nums text-forest">
                             {formatRupiah(row.subtotal)}
                           </p>
                         ) : null}
                       </div>
                       {product ? (
                         <div className="mt-3 flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+                          <div className="inline-flex items-center gap-1 rounded-full border border-mint-border bg-white p-0.5">
                             <button
                               type="button"
                               aria-label={`Kurangi ${product.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-base font-bold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-base font-bold text-forest transition hover:bg-mint disabled:opacity-40"
                               onClick={() => {
                                 if (row.qty <= 1) remove(row.product_id);
                                 else setQty(row.product_id, row.qty - 1);
@@ -643,20 +660,20 @@ export default function CheckoutPage() {
                             >
                               −
                             </button>
-                            <span className="min-w-7 text-center text-sm font-bold tabular-nums text-slate-800">
+                            <span className="min-w-7 text-center text-sm font-bold tabular-nums text-forest">
                               {row.qty}
                             </span>
                             <button
                               type="button"
                               aria-label={`Tambah ${product.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-base font-bold text-slate-600 transition hover:bg-slate-100 disabled:opacity-40"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-base font-bold text-forest transition hover:bg-mint disabled:opacity-40"
                               onClick={() => setQty(row.product_id, row.qty + 1)}
                               disabled={row.qty >= row.available}
                             >
                               +
                             </button>
                           </div>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted">
                             {formatQtyUnit(row.qty, unit)}
                           </span>
                         </div>
@@ -678,11 +695,11 @@ export default function CheckoutPage() {
                 </Alert>
               ) : null}
 
-              <div className="mt-4 flex items-center justify-between border-t border-dashed border-slate-200 pt-4">
-                <span className="text-sm font-semibold text-slate-600">
+              <div className="mt-4 flex items-center justify-between border-t border-dashed border-mint-border pt-4">
+                <span className="text-sm font-semibold text-muted">
                   Total belanja
                 </span>
-                <span className="text-xl font-extrabold tracking-tight text-emerald-900">
+                <span className="text-xl font-extrabold tracking-tight text-forest">
                   {formatRupiah(total)}
                 </span>
               </div>
@@ -696,7 +713,7 @@ export default function CheckoutPage() {
               >
                 {submitting ? 'Memproses pesanan...' : 'Buat Pesanan'}
               </Button>
-              <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted">
                 Dengan membuat pesanan, Anda akan mendapatkan kode untuk memantau
                 status. Stok baru dipotong setelah admin mengonfirmasi pembayaran.
               </p>

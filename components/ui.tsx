@@ -9,20 +9,20 @@ export function cn(...classes: Array<string | false | null | undefined>): string
 /* ------------------------------- Style tokens ------------------------------ */
 
 export const inputClass =
-  'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500';
+  'w-full rounded-xl border border-mint-border bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm outline-none transition placeholder:text-muted/55 focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-mint/60 disabled:text-muted';
 
-export const labelClass = 'mb-1.5 block text-sm font-medium text-slate-700';
+export const labelClass = 'mb-1.5 block text-sm font-medium text-ink';
 
 export const tableWrapClass =
-  'overflow-x-auto rounded-xl border border-slate-200 bg-white';
+  'overflow-x-auto rounded-2xl border border-mint-border/70 bg-white';
 
 export const tableClass = 'w-full min-w-[640px] text-left text-sm';
 
 export const thClass =
-  'whitespace-nowrap border-b border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500';
+  'whitespace-nowrap border-b border-mint-border/60 bg-mint/70 px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted';
 
 export const tdClass =
-  'border-b border-slate-100 px-3.5 py-3 align-top text-slate-700';
+  'border-b border-slate-100 px-3.5 py-3 align-top text-ink';
 
 /* ---------------------------------- Card ----------------------------------- */
 
@@ -36,7 +36,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200/80 bg-white shadow-sm',
+        'rounded-3xl border border-mint-border/70 bg-surface shadow-sm shadow-forest/5',
         className,
       )}
     >
@@ -52,15 +52,15 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    'bg-emerald-700 text-white shadow-sm hover:bg-emerald-800 focus-visible:ring-emerald-600/40 disabled:bg-emerald-700/60',
+    'bg-brand text-white shadow-sm shadow-brand/15 hover:bg-forest focus-visible:ring-brand/30 disabled:bg-brand/60',
   secondary:
-    'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100 focus-visible:ring-emerald-600/30 disabled:opacity-60',
+    'bg-mint text-forest ring-1 ring-inset ring-mint-border hover:bg-mint-border/40 focus-visible:ring-brand/25 disabled:opacity-60',
   outline:
-    'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 focus-visible:ring-slate-400/40 disabled:opacity-60',
+    'bg-white text-ink ring-1 ring-inset ring-mint-border hover:bg-mint focus-visible:ring-brand/25 disabled:opacity-60',
   danger:
     'bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:ring-rose-500/40 disabled:bg-rose-600/60',
   ghost:
-    'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50',
+    'bg-transparent text-muted hover:bg-mint hover:text-forest disabled:opacity-50',
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -104,12 +104,12 @@ export function Button({
 type BadgeTone = 'green' | 'amber' | 'red' | 'slate' | 'blue' | 'purple';
 
 const badgeTones: Record<BadgeTone, string> = {
-  green: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  green: 'bg-mint text-brand ring-mint-border',
   amber: 'bg-amber-50 text-amber-800 ring-amber-600/20',
   red: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-  slate: 'bg-slate-100 text-slate-600 ring-slate-500/20',
-  blue: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-  purple: 'bg-violet-50 text-violet-700 ring-violet-600/20',
+  slate: 'bg-slate-100 text-slate-600 ring-slate-500/15',
+  blue: 'bg-sky-50 text-sky-700 ring-sky-600/15',
+  purple: 'bg-violet-50 text-violet-700 ring-violet-600/15',
 };
 
 export function Badge({
@@ -139,7 +139,7 @@ export function Badge({
 type AlertTone = 'success' | 'error' | 'info' | 'warning';
 
 const alertTones: Record<AlertTone, string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  success: 'border-mint-border bg-mint text-forest',
   error: 'border-rose-200 bg-rose-50 text-rose-800',
   info: 'border-sky-200 bg-sky-50 text-sky-800',
   warning: 'border-amber-200 bg-amber-50 text-amber-900',
@@ -197,8 +197,8 @@ export function Spinner({ className }: { className?: string }) {
 
 export function PageLoading({ label = 'Memuat data...' }: { label?: string }) {
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-slate-500">
-      <Spinner className="h-7 w-7 text-emerald-700" />
+    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-muted">
+      <Spinner className="h-7 w-7 text-brand" />
       <p className="text-sm">{label}</p>
     </div>
   );
@@ -214,13 +214,13 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-2xl">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-mint-border bg-mint/40 px-6 py-10 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm ring-1 ring-mint-border/70">
         🥑
       </div>
-      <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       {description ? (
-        <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>
+        <p className="mt-1 max-w-md text-sm text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -260,7 +260,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-forest/45 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -270,7 +270,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'flex max-h-[calc(100vh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 sm:max-h-[calc(100vh-2rem)]',
+          'flex max-h-[calc(100vh-1.5rem)] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-forest/20 ring-1 ring-mint-border sm:max-h-[calc(100vh-2rem)]',
           maxWidth,
         )}
       >

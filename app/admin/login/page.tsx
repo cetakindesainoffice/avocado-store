@@ -79,9 +79,9 @@ function LoginContent() {
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f7f1] px-4">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <span className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-700 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+        <div className="flex flex-col items-center gap-3 text-muted">
+          <span className="h-7 w-7 animate-spin rounded-full border-2 border-brand border-t-transparent" />
           <p className="text-sm">Memeriksa sesi admin...</p>
         </div>
       </div>
@@ -89,9 +89,9 @@ function LoginContent() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-lime-900 px-4 py-10">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-forest via-brand to-leaf px-4 py-10">
       <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-lime-300/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-emerald-300/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-mint-border/10 blur-3xl" />
 
       <div className="relative w-full max-w-md">
         <div className="mb-6 text-center text-white">
@@ -103,7 +103,7 @@ function LoginContent() {
               <span className="block text-xl font-extrabold tracking-tight">
                 Avocadoid
               </span>
-              <span className="block text-xs text-emerald-100/75">
+              <span className="block text-xs text-mint-border/75">
                 Panel Admin Toko
               </span>
             </span>
@@ -111,12 +111,12 @@ function LoginContent() {
           <h1 className="mt-5 text-2xl font-extrabold tracking-tight">
             Masuk ke Panel Admin
           </h1>
-          <p className="mt-1.5 text-sm text-emerald-100/75">
+          <p className="mt-1.5 text-sm text-mint-border/75">
             Kelola pesanan, stok, konversi frozen, dan laporan penjualan.
           </p>
         </div>
 
-        <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-emerald-950/30 sm:p-8">
+        <div className="rounded-3xl bg-white p-6 shadow-2xl shadow-forest/30 sm:p-8">
           {error ? (
             <Alert tone="error" className="mb-4">
               {error}
@@ -159,7 +159,7 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-semibold text-slate-500 hover:text-emerald-700"
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-xs font-semibold text-muted hover:text-brand"
                 >
                   {showPassword ? 'Sembunyikan' : 'Lihat'}
                 </button>
@@ -179,7 +179,7 @@ function LoginContent() {
         <div className="mt-5 text-center">
           <Link
             href="/"
-            className="text-sm font-semibold text-emerald-100/80 transition hover:text-white"
+            className="text-sm font-semibold text-mint-border/80 transition hover:text-white"
           >
             ← Kembali ke toko
           </Link>
@@ -193,8 +193,8 @@ export default function AdminLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f5f7f1]">
-          <p className="text-sm text-slate-500">Memuat halaman login...</p>
+        <div className="flex min-h-screen items-center justify-center bg-canvas">
+          <p className="text-sm text-muted">Memuat halaman login...</p>
         </div>
       }
     >

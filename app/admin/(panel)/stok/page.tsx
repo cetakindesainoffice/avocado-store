@@ -436,13 +436,13 @@ export default function AdminStockPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
             Stok
           </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
             Manajemen Stok &amp; Konversi Frozen
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <p className="mt-1 max-w-2xl text-sm text-muted">
             Catat stok masuk, konversi alpukat segar menjadi frozen 500 g
             sebelum membusuk, dan catat barang busuk sebagai Nilai Susut.
           </p>
@@ -471,29 +471,29 @@ export default function AdminStockPage() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Stok segar tersedia
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">
-            {freshStock} <span className="text-xs font-semibold text-slate-500">kg</span>
+          <p className="mt-1 text-xl font-extrabold text-ink">
+            {freshStock} <span className="text-xs font-semibold text-muted">kg</span>
           </p>
         </Card>
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Stok frozen tersedia
           </p>
-          <p className="mt-1 text-xl font-extrabold text-slate-900">
+          <p className="mt-1 text-xl font-extrabold text-ink">
             {frozenStock}{' '}
-            <span className="text-xs font-semibold text-slate-500">pack 500 g</span>
+            <span className="text-xs font-semibold text-muted">pack 500 g</span>
           </p>
         </Card>
         <Card className="px-4 py-3.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             Mendekati busuk (≤ 2 hari)
           </p>
           <p className="mt-1 text-xl font-extrabold text-amber-700">
             {nearExpiryCount}{' '}
-            <span className="text-xs font-semibold text-slate-500">batch</span>
+            <span className="text-xs font-semibold text-muted">batch</span>
           </p>
         </Card>
         <Card className="border-rose-200/80 bg-rose-50/30 px-4 py-3.5">
@@ -502,7 +502,7 @@ export default function AdminStockPage() {
           </p>
           <p className="mt-1 text-xl font-extrabold text-rose-700">
             {expiredCount}{' '}
-            <span className="text-xs font-semibold text-slate-500">batch</span>
+            <span className="text-xs font-semibold text-muted">batch</span>
           </p>
         </Card>
       </div>
@@ -511,7 +511,7 @@ export default function AdminStockPage() {
         <PageLoading label="Memuat data stok..." />
       ) : (
         <Card className="overflow-hidden">
-          <div className="flex gap-1 overflow-x-auto border-b border-slate-100 px-4 pt-3 sm:px-6">
+          <div className="flex gap-1 overflow-x-auto border-b border-mint-border/60 px-4 pt-3 sm:px-6">
             {TABS.map((item) => {
               const active = tab === item.key;
               return (
@@ -522,8 +522,8 @@ export default function AdminStockPage() {
                   className={cn(
                     'inline-flex shrink-0 items-center gap-1.5 rounded-t-xl border-b-2 px-3.5 py-3 text-xs font-bold transition sm:text-sm',
                     active
-                      ? 'border-emerald-700 text-emerald-800'
-                      : 'border-transparent text-slate-500 hover:text-slate-800',
+                      ? 'border-brand text-brand'
+                      : 'border-transparent text-muted hover:text-ink',
                   )}
                 >
                   <span aria-hidden="true">{item.icon}</span>
@@ -538,7 +538,7 @@ export default function AdminStockPage() {
             {tab === 'batches' ? (
               <div className="space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     Diurutkan FEFO (tanggal kedaluwarsa terdekat lebih dulu).
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -599,10 +599,10 @@ export default function AdminStockPage() {
                           const daysLeft = diffDays(today, batch.expiry_date);
                           return (
                             <tr key={batch.id} className={batch.status === 'EXPIRED' && batch.remaining_qty > 0 ? 'bg-rose-50/30' : undefined}>
-                              <td className={`${tdClass} font-medium text-slate-800`}>
+                              <td className={`${tdClass} font-medium text-ink`}>
                                 {product?.name ?? 'Produk'}
                               </td>
-                              <td className={`${tdClass} whitespace-nowrap font-mono text-xs font-semibold text-slate-700`}>
+                              <td className={`${tdClass} whitespace-nowrap font-mono text-xs font-semibold text-muted`}>
                                 {batch.batch_code}
                               </td>
                               <td className={`${tdClass} whitespace-nowrap text-xs`}>
@@ -628,10 +628,10 @@ export default function AdminStockPage() {
                                 ) : null}
                               </td>
                               <td className={`${tdClass} whitespace-nowrap text-xs`}>
-                                <span className="font-bold text-slate-800">
+                                <span className="font-bold text-ink">
                                   {formatQtyUnit(batch.remaining_qty, unit)}
                                 </span>
-                                <span className="text-slate-400">
+                                <span className="text-muted">
                                   {' '}
                                   / {formatQtyUnit(batch.initial_qty, unit)}
                                 </span>
@@ -661,7 +661,7 @@ export default function AdminStockPage() {
                   title="Tidak ada produk aktif"
                   description="Aktifkan atau tambahkan produk terlebih dahulu di halaman Produk."
                   action={
-                    <Link href="/admin/produk" className="text-sm font-bold text-emerald-700 hover:underline">
+                    <Link href="/admin/produk" className="text-sm font-bold text-brand hover:underline">
                       Kelola Produk →
                     </Link>
                   }
@@ -687,7 +687,7 @@ export default function AdminStockPage() {
                         ))}
                       </select>
                       {selectedInProduct ? (
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Satuan stok: {unitDisplayLabel(selectedInProduct.unit_label)} · bilangan bulat.
                         </p>
                       ) : null}
@@ -720,7 +720,7 @@ export default function AdminStockPage() {
                         value={inQty}
                         onChange={(event) => setInQty(event.target.value)}
                       />
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-muted">
                         Bilangan bulat positif dalam {selectedInProduct ? unitDisplayLabel(selectedInProduct.unit_label) : 'satuan produk'}.
                       </p>
                     </div>
@@ -752,7 +752,7 @@ export default function AdminStockPage() {
                         value={inReceived}
                         onChange={(event) => setInReceived(event.target.value)}
                       />
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-muted">
                         Tanggal masuk tidak boleh di masa depan.
                       </p>
                     </div>
@@ -767,7 +767,7 @@ export default function AdminStockPage() {
                         value={inExpiry}
                         onChange={(event) => setInExpiry(event.target.value)}
                       />
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-muted">
                         Wajib sama dengan atau setelah tanggal masuk.
                       </p>
                     </div>
@@ -776,7 +776,7 @@ export default function AdminStockPage() {
                     <Button type="submit" loading={inBusy}>
                       + Tambah Stok Masuk
                     </Button>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       Batch baru langsung masuk stok aktif (kecuali tanggal busuk sudah lewat).
                     </p>
                   </div>
@@ -791,7 +791,7 @@ export default function AdminStockPage() {
                   title="Konversi membutuhkan produk segar & frozen aktif"
                   description="Pastikan ada minimal satu produk kategori Alpukat Segar (kg) dan satu produk Alpukat Frozen (500 g) yang aktif di halaman Produk."
                   action={
-                    <Link href="/admin/produk" className="text-sm font-bold text-emerald-700 hover:underline">
+                    <Link href="/admin/produk" className="text-sm font-bold text-brand hover:underline">
                       Kelola Produk →
                     </Link>
                   }
@@ -863,7 +863,7 @@ export default function AdminStockPage() {
                           ))}
                         </select>
                       )}
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-muted">
                         Default memilih batch dengan tanggal kedaluwarsa terdekat.
                       </p>
                     </div>
@@ -893,7 +893,7 @@ export default function AdminStockPage() {
                           }}
                         />
                         {selectedSourceBatch ? (
-                          <p className="mt-1.5 text-xs text-slate-500">
+                          <p className="mt-1.5 text-xs text-muted">
                             Sisa batch sumber: {selectedSourceBatch.remaining_qty} kg.
                           </p>
                         ) : null}
@@ -913,7 +913,7 @@ export default function AdminStockPage() {
                           value={convOutputPacks}
                           onChange={(event) => setConvOutputPacks(event.target.value)}
                         />
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Default 2 pack per kg, dapat diubah (bilangan bulat).
                         </p>
                       </div>
@@ -932,7 +932,7 @@ export default function AdminStockPage() {
                           value={convNewExpiry}
                           onChange={(event) => setConvNewExpiry(event.target.value)}
                         />
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Default hari ini + 90 hari; wajib setelah hari ini dan lebih panjang dari kedaluwarsa batch sumber.
                         </p>
                       </div>
@@ -970,39 +970,39 @@ export default function AdminStockPage() {
                     {selectedSourceBatch ? (
                       <dl className="mt-3 space-y-2 text-xs">
                         <div className="flex justify-between gap-2">
-                          <dt className="text-slate-500">Batch sumber</dt>
-                          <dd className="font-mono font-semibold text-slate-800">
+                          <dt className="text-muted">Batch sumber</dt>
+                          <dd className="font-mono font-semibold text-ink">
                             {selectedSourceBatch.batch_code}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-slate-500">Expiry sumber</dt>
-                          <dd className="font-medium text-slate-700">
+                          <dt className="text-muted">Expiry sumber</dt>
+                          <dd className="font-medium text-muted">
                             {formatDateId(selectedSourceBatch.expiry_date)}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-slate-500">Sisa saat ini</dt>
-                          <dd className="font-medium text-slate-700">
+                          <dt className="text-muted">Sisa saat ini</dt>
+                          <dd className="font-medium text-muted">
                             {selectedSourceBatch.remaining_qty} kg
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-slate-500">Modal segar</dt>
-                          <dd className="font-medium text-slate-700">
+                          <dt className="text-muted">Modal segar</dt>
+                          <dd className="font-medium text-muted">
                             {formatRupiah(selectedSourceBatch.unit_cost)} / kg
                           </dd>
                         </div>
                         <div className="border-t border-dashed border-sky-200 pt-2">
                           <div className="flex justify-between gap-2">
-                            <dt className="text-slate-500">Perkiraan modal/pack</dt>
+                            <dt className="text-muted">Perkiraan modal/pack</dt>
                             <dd className="font-bold text-sky-900">
                               {convPreview ? formatRupiah(convPreview.costPerPack) : '—'}
                             </dd>
                           </div>
                           <div className="mt-1.5 flex justify-between gap-2">
-                            <dt className="text-slate-500">Sisa batch sumber</dt>
-                            <dd className={cn('font-semibold', convPreview && convPreview.remaining < 0 ? 'text-rose-600' : 'text-slate-700')}>
+                            <dt className="text-muted">Sisa batch sumber</dt>
+                            <dd className={cn('font-semibold', convPreview && convPreview.remaining < 0 ? 'text-rose-600' : 'text-muted')}>
                               {convPreview ? `${convPreview.remaining} kg` : '—'}
                             </dd>
                           </div>
@@ -1012,12 +1012,12 @@ export default function AdminStockPage() {
                             Jumlah konversi melebihi sisa batch sumber.
                           </p>
                         ) : null}
-                        <p className="text-[11px] leading-relaxed text-slate-500">
+                        <p className="text-[11px] leading-relaxed text-muted">
                           Rumus modal per pack = round(qty kg × modal/kg ÷ jumlah pack).
                         </p>
                       </dl>
                     ) : (
-                      <p className="mt-2 text-xs text-slate-500">
+                      <p className="mt-2 text-xs text-muted">
                         Pilih produk segar yang memiliki batch aktif untuk melihat pratinjau.
                       </p>
                     )}
@@ -1065,7 +1065,7 @@ export default function AdminStockPage() {
                         })}
                       </select>
                       {wasteSelectedBatch && wasteSelectedProduct ? (
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Sisa batch: {formatQtyUnit(wasteSelectedBatch.remaining_qty, wasteSelectedProduct.unit_label)} · Modal {formatRupiah(wasteSelectedBatch.unit_cost)} / {unitDisplayLabel(wasteSelectedProduct.unit_label)} · Status {BATCH_STATUS_LABELS[wasteSelectedBatch.status]}
                         </p>
                       ) : null}
@@ -1088,7 +1088,7 @@ export default function AdminStockPage() {
                           value={wasteQty}
                           onChange={(event) => setWasteQty(event.target.value)}
                         />
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Bilangan bulat, maksimal sisa batch
                           {wasteSelectedBatch && wasteSelectedProduct
                             ? ` (${wasteSelectedBatch.remaining_qty} ${wasteSelectedProduct.unit_label === 'kg' ? 'kg' : 'pack'})`
@@ -1108,7 +1108,7 @@ export default function AdminStockPage() {
                           value={wasteIncidentDate}
                           onChange={(event) => setWasteIncidentDate(event.target.value)}
                         />
-                        <p className="mt-1.5 text-xs text-slate-500">
+                        <p className="mt-1.5 text-xs text-muted">
                           Default hari ini; tidak boleh di masa depan.
                         </p>
                       </div>

@@ -51,7 +51,7 @@ export default function AdminProtectedLayout({
 
   if (state.status === 'loading' || state.status === 'guest') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f7f1] px-4">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
         <PageLoading label="Memeriksa akses admin..." />
       </div>
     );
@@ -59,9 +59,9 @@ export default function AdminProtectedLayout({
 
   if (state.status === 'error') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f5f7f1] px-4">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-lg font-bold text-slate-900">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+        <div className="w-full max-w-md rounded-2xl border border-mint-border bg-white p-6 shadow-sm">
+          <h1 className="text-lg font-bold text-ink">
             Panel admin tidak dapat dimuat
           </h1>
           <Alert tone="error" className="mt-4">
@@ -69,7 +69,7 @@ export default function AdminProtectedLayout({
           </Alert>
           <Link
             href="/"
-            className="mt-4 inline-block text-sm font-semibold text-emerald-700 hover:underline"
+            className="mt-4 inline-block text-sm font-semibold text-brand hover:underline"
           >
             ← Kembali ke toko
           </Link>
