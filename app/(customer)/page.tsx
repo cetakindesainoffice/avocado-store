@@ -161,10 +161,15 @@ export default function CatalogPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const query = new URLSearchParams(window.location.search).get('q') ?? '';
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('q') ?? '';
     const trimmed = query.trim();
+    const categoryParam = params.get('category');
+    if (categoryParam === 'FRESH_KG' || categoryParam === 'FROZEN_500G') {
+      setCategoryFilter(categoryParam);
+    }
     setSearchQuery(trimmed);
-    if (!trimmed) return;
+    if (!trimmed && !categoryParam) return;
     const timer = window.setTimeout(() => {
       document
         .getElementById('katalog')
@@ -275,6 +280,26 @@ export default function CatalogPage() {
 
   const qtyInCart = (productId: string) =>
     items.find((line) => line.product_id === productId)?.qty ?? 0;
+
+  const syncCategoryToUrl = (nextCategory: CategoryFilter) => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (nextCategory === 'ALL') {
+      url.searchParams.delete('category');
+    } else {
+      url.searchParams.set('category', nextCategory);
+    }
+    window.history.replaceState(
+      null,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  };
+
+  const handleCategoryChange = (nextCategory: CategoryFilter) => {
+    setCategoryFilter(nextCategory);
+    syncCategoryToUrl(nextCategory);
+  };
 
   const clearFilters = () => {
     setCategoryFilter('ALL');
@@ -674,7 +699,8 @@ export default function CatalogPage() {
                 <button
                   key={filter.value}
                   type="button"
-                  onClick={() => setCategoryFilter(filter.value)}
+                  onClick={() => handleCategoryChange(filter.value)}
+                  aria-pressed={active}
                   className={cn(
                     'rounded-full px-3.5 py-2 text-xs font-bold transition',
                     active
@@ -1224,6 +1250,36 @@ export default function CatalogPage() {
                     ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
                     : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.')}
               </p>
+
+              {detailStock > 0 && detailNearest ? (
+                <div className="grid gap-2 rounded-2xl border border-mint-border/70 bg-mint/40 p-4 text-xs sm:grid-cols-2">
+                  <div>
+                    <p className="font-bold uppercase tracking-wider text-leaf">
+                      Kesegaran batch
+                    </p>
+                    <p className="mt-1 leading-relaxed text-ink">
+                      Batch terdekat s.d.{' '}
+                      <span className="font-semibold">
+                        {formatDateId(detailNearest)}
+                      </span>
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-bold uppercase tracking-wider text-leaf">
+                      Estimasi masa simpan
+                    </p>
+                    <p className="mt-1 font-semibold leading-relaxed text-ink">
+                      {detailDaysLeft === null
+                        ? '-'
+                        : detailDaysLeft <= 0
+                          ? 'Hari ini'
+                          : detailDaysLeft === 1
+                            ? '1 hari lagi'
+                            : `${detailDaysLeft} hari lagi`}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-extrabold tracking-tight text-forest tabular-nums">

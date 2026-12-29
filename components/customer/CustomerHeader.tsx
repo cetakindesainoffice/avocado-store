@@ -166,12 +166,12 @@ export function CustomerHeader() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 lg:flex">
+          <nav className="hidden items-center gap-0.5 md:flex">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-3.5 py-2 text-sm font-semibold text-muted transition hover:bg-mint hover:text-forest"
+                className="whitespace-nowrap rounded-full px-2 py-1.5 text-[11px] font-semibold text-muted transition hover:bg-mint hover:text-forest lg:px-3.5 lg:py-2 lg:text-sm"
               >
                 {item.label}
               </Link>
@@ -183,7 +183,7 @@ export function CustomerHeader() {
               action="/"
               method="get"
               role="search"
-              className="hidden w-52 md:block xl:w-64"
+              className="hidden w-32 md:block lg:w-48 xl:w-56"
             >
               <label htmlFor="header-search-desktop" className="sr-only">
                 Cari produk
@@ -208,7 +208,7 @@ export function CustomerHeader() {
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition hover:bg-forest"
             >
               <CartIcon />
-              <span className="hidden sm:inline">Keranjang</span>
+              <span className="hidden lg:inline">Keranjang</span>
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[11px] font-bold tabular-nums text-white">
                 {loaded ? totalCount : 0}
               </span>

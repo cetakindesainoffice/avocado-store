@@ -94,8 +94,8 @@ Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm
 
 | Rute | Akses | Keterangan |
 | :--- | :--- | :--- |
-| `/` | Publik | Banner promo (bila diunggah) atau hero hijau, pencarian produk, filter pill, katalog produk aktif bergambar + deskripsi dengan stepper & modal detail, serta keranjang (`#katalog`, `#keranjang`). Tanpa tombol Admin. |
-| `/checkout` | Publik | Stepper `Data → Pembayaran → Konfirmasi`, ringkasan item, form pemesanan, metode pemenuhan, metode pembayaran, unggah bukti. |
+| `/` | Publik | Banner promo (bila diunggah) atau hero hijau, pencarian produk (`?q=`), filter pill (`?category=FRESH_KG` / `FROZEN_500G`), katalog produk aktif bergambar + deskripsi dengan stepper & modal detail, serta keranjang (`#katalog`, `#keranjang`). Tanpa tombol Admin. |
+| `/checkout` | Publik | Stepper interaktif `Data → Pembayaran → Konfirmasi` (aktif mengikuti fokus/scroll dan dapat diklik), ringkasan item, form pemesanan, metode pemenuhan, metode pembayaran, unggah bukti. |
 | `/status` | Publik | Cek status pesanan dengan timeline status (mendukung `/status?code=AVC-...`). |
 | `/admin/login` | Publik (redirect ke `/admin` bila sudah login) | Form login admin (tanpa teks akun demo). |
 | `/admin` | Admin | Dashboard ringkasan + peringatan masa simpan + antrean *pending*. |
@@ -109,10 +109,11 @@ Seluruh rute di bawah `/admin` selain `/admin/login` dilindungi *auth guard*: se
 
 ### Navigasi Mobile Pelanggan
 
-- **Header ringkas mobile:** lokasi/nama toko, pencarian produk (query `?q=` ke katalog), dan ikon keranjang dengan badge jumlah item; tanpa ikon/menu Admin.
+- **Tipografi:** `Plus Jakarta Sans` (utama) dan `Inter` (fallback) di-*self-host* lewat `next/font`; tidak ada permintaan runtime ke Google Fonts.
+- **Header ringkas mobile:** lokasi/nama toko, pencarian produk (query `?q=` ke katalog), dan ikon keranjang dengan badge jumlah item; tanpa ikon/menu Admin. Pada `md+` navigasi dan pencarian tampil di header.
 - **Bottom navigation publik (3 menu):** `Katalog` (`/`), `Checkout` (`/checkout`), `Status` (`/status`), dengan *safe area* bawah dan tanpa tautan Admin.
-- **Detail produk:** modal/*sheet* berisi gambar, badge kategori, info kesegaran, deskripsi, stepper jumlah integer, dan tombol `Tambah ke Keranjang`.
-- **Status pesanan:** timeline `Menunggu Konfirmasi` → `Dikonfirmasi` / `Dibatalkan` sesuai status pesanan.
+- **Detail produk:** modal/*sheet* berisi gambar, badge kategori, kesegaran batch, estimasi masa simpan, deskripsi, stepper jumlah integer, dan tombol `Tambah ke Keranjang`.
+- **Status pesanan:** timeline `Pesanan dibuat` → `Menunggu Konfirmasi` → `Dikonfirmasi` / `Dibatalkan` sesuai status pesanan.
 
 ---
 

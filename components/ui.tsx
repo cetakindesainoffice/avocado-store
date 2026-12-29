@@ -1,6 +1,11 @@
 'use client';
 
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import {
+  useEffect,
+  type ButtonHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(' ');
@@ -29,7 +34,8 @@ export const tdClass =
 export function Card({
   children,
   className,
-}: {
+  ...props
+}: HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   className?: string;
 }) {
@@ -39,6 +45,7 @@ export function Card({
         'rounded-2xl border border-mint-border/80 bg-surface shadow-sm shadow-forest/5',
         className,
       )}
+      {...props}
     >
       {children}
     </div>

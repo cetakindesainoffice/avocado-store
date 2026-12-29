@@ -40,6 +40,18 @@ import type {
 } from '@/lib/domain/types';
 import { compressImageFile } from '@/lib/image';
 
+type CheckoutStep = 1 | 2 | 3;
+
+const CHECKOUT_STEPS: Array<{
+  step: CheckoutStep;
+  label: string;
+  sectionId: string;
+}> = [
+  { step: 1, label: 'Data', sectionId: 'checkout-data' },
+  { step: 2, label: 'Pembayaran', sectionId: 'checkout-payment' },
+  { step: 3, label: 'Konfirmasi', sectionId: 'checkout-confirmation' },
+];
+
 const PAYMENT_OPTIONS: Array<{
   value: PaymentMethod;
   icon: string;
@@ -85,6 +97,7 @@ export default function CheckoutPage() {
   const [compressing, setCompressing] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [activeStep, setActiveStep] = useState<CheckoutStep>(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -136,6 +149,36 @@ export default function CheckoutPage() {
   const total = rows.reduce((sum, row) => sum + row.subtotal, 0);
   const hasInvalidRows = rows.some((row) => !row.valid);
   const needsProof = paymentMethod === 'TRANSFER' || paymentMethod === 'QRIS';
+  const dataStepDone = name.trim().length > 0 && contact.trim().length > 0;
+  const paymentStepDone =
+    paymentMethod === 'CASH_AT_STORE' || proofDataUrl !== null;
+
+  useEffect(() => {
+    if (loading || !cartLoaded || rows.length === 0) return;
+
+    const updateActiveStepFromScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      const probe = window.innerHeight * 0.38;
+      let next: CheckoutStep = 1;
+      for (const item of CHECKOUT_STEPS) {
+        const section = document.getElementById(item.sectionId);
+        if (section && section.getBoundingClientRect().top <= probe) {
+          next = item.step;
+        }
+      }
+      setActiveStep(next);
+    };
+
+    updateActiveStepFromScroll();
+    window.addEventListener('scroll', updateActiveStepFromScroll, {
+      passive: true,
+    });
+    window.addEventListener('resize', updateActiveStepFromScroll);
+    return () => {
+      window.removeEventListener('scroll', updateActiveStepFromScroll);
+      window.removeEventListener('resize', updateActiveStepFromScroll);
+    };
+  }, [loading, cartLoaded, rows.length]);
 
   const handleProofChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -160,15 +203,26 @@ export default function CheckoutPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const goToStep = (step: CheckoutStep) => {
+    setActiveStep(step);
+    const target = CHECKOUT_STEPS.find((item) => item.step === step);
+    const section = target
+      ? document.getElementById(target.sectionId)
+      : null;
+    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitError(null);
     if (!name.trim()) {
       setSubmitError('Nama pemesan wajib diisi.');
+      goToStep(1);
       return;
     }
     if (!contact.trim()) {
       setSubmitError('Kontak pemesan (telepon/WhatsApp) wajib diisi.');
+      goToStep(1);
       return;
     }
     if (rows.length === 0) {
@@ -179,12 +233,14 @@ export default function CheckoutPage() {
       setSubmitError(
         'Ada item yang jumlahnya melebihi stok tersedia atau produknya tidak aktif. Sesuaikan keranjang terlebih dahulu.',
       );
+      goToStep(3);
       return;
     }
     if (needsProof && !proofDataUrl) {
       setSubmitError(
         `Bukti pembayaran wajib diunggah untuk metode ${PAYMENT_LABELS[paymentMethod]}.`,
       );
+      goToStep(2);
       return;
     }
     setSubmitting(true);
@@ -247,18 +303,53 @@ export default function CheckoutPage() {
             Lengkapi data pemesan dan pilih metode pembayaran. Stok baru dipotong
             setelah admin mengonfirmasi pesanan.
           </p>
-          <ol className="mt-5 grid grid-cols-3 gap-2 text-[10px] font-semibold sm:text-[11px]">
-            {['Data', 'Pembayaran', 'Konfirmasi'].map((step, index) => (
-              <li
-                key={step}
-                className="flex min-w-0 items-center gap-1.5 rounded-xl bg-white/[0.08] px-2 py-2 text-mint/85 ring-1 ring-inset ring-white/10 sm:gap-2 sm:px-3"
-              >
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold text-white">
-                  {index + 1}
-                </span>
-                <span className="truncate">{step}</span>
-              </li>
-            ))}
+          <ol
+            className="mt-5 grid grid-cols-3 gap-2 text-[10px] font-semibold sm:text-[11px]"
+            aria-label="Tahapan checkout"
+          >
+            {CHECKOUT_STEPS.map((item, index) => {
+              const active = activeStep === item.step;
+              const done =
+                item.step === 1
+                  ? dataStepDone
+                  : item.step === 2
+                    ? paymentStepDone
+                    : false;
+              return (
+                <li key={item.step} className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => goToStep(item.step)}
+                    aria-current={active ? 'step' : undefined}
+                    aria-label={`Langkah ${index + 1}: ${item.label}`}
+                    className={cn(
+                      'flex w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-2 text-center ring-1 ring-inset transition sm:flex-row sm:justify-start sm:gap-2 sm:px-3 sm:text-left',
+                      active
+                        ? 'bg-white text-forest shadow-sm ring-white'
+                        : done
+                          ? 'bg-white/15 text-white ring-white/25 hover:bg-white/20'
+                          : 'bg-white/[0.06] text-mint/70 ring-white/10 hover:bg-white/10 hover:text-white',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                        active
+                          ? 'bg-brand text-white'
+                          : done
+                            ? 'bg-leaf text-white'
+                            : 'bg-white/15 text-white',
+                      )}
+                    >
+                      {done && !active ? '✓' : index + 1}
+                    </span>
+                    <span className="max-w-full leading-tight sm:truncate">
+                      {item.label}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>
@@ -288,7 +379,11 @@ export default function CheckoutPage() {
             {submitError ? <Alert tone="error">{submitError}</Alert> : null}
 
             {/* Data pemesan */}
-            <Card className="p-5 sm:p-6">
+            <Card
+              id="checkout-data"
+              className="scroll-mt-36 p-5 sm:p-6 lg:scroll-mt-28"
+              onFocusCapture={() => setActiveStep(1)}
+            >
               <h2 className="text-lg font-bold text-forest">
                 1. Data Pemesan
               </h2>
@@ -387,7 +482,11 @@ export default function CheckoutPage() {
             </Card>
 
             {/* Metode pembayaran */}
-            <Card className="p-5 sm:p-6">
+            <Card
+              id="checkout-payment"
+              className="scroll-mt-36 p-5 sm:p-6 lg:scroll-mt-28"
+              onFocusCapture={() => setActiveStep(2)}
+            >
               <h2 className="text-lg font-bold text-forest">
                 2. Metode Pembayaran
               </h2>
@@ -613,10 +712,15 @@ export default function CheckoutPage() {
           </div>
 
           {/* Ringkasan pesanan */}
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+          <aside
+            id="checkout-confirmation"
+            className="scroll-mt-36 lg:sticky lg:top-24 lg:self-start lg:scroll-mt-28"
+            onFocusCapture={() => setActiveStep(3)}
+          >
             <Card className="p-5 sm:p-6">
-              <h2 className="text-lg font-bold text-forest">
-                Ringkasan Pesanan
+              <p className="eyebrow text-leaf">Konfirmasi</p>
+              <h2 className="mt-1 text-lg font-bold text-forest">
+                3. Ringkasan Pesanan
               </h2>
               <div className="mt-4 space-y-3">
                 {rows.map((row) => {
