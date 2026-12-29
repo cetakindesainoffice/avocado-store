@@ -101,7 +101,7 @@ function LoginContent() {
             </span>
             <span className="text-left leading-tight">
               <span className="block text-xl font-extrabold tracking-tight">
-                Avocadoid
+                Apokat-Apoket
               </span>
               <span className="block text-xs text-mint-border/75">
                 Panel Admin Toko

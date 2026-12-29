@@ -1,9 +1,9 @@
-# Product Requirements Document (PRD): Avocadoid
+# Product Requirements Document (PRD): Apokat-Apoket
 
 | Metadata | Detail |
 | :--- | :--- |
-| **Nama Produk** | **Avocadoid** (Web App Toko, Stok Anti-Busuk, Konversi Frozen & Pelaporan) |
-| **Versi Dokumen** | v2.4 (Final MVP & Presentasi + Mode Supabase + Deploy Cloudflare Pages + Cetak Struk Pelanggan) |
+| **Nama Produk** | **Apokat-Apoket** (Web App Toko, Stok Anti-Busuk, Konversi Frozen & Pelaporan) |
+| **Versi Dokumen** | v3.0 (Rebranding Apokat-Apoket + Mobile UI Adaptation + Mode Supabase + Deploy Cloudflare Pages + Cetak Struk Pelanggan) |
 | **Status** | Disetujui untuk implementasi Tahap 1 (Mode Local) dan Tahap 2 (Mode Supabase + Cloudflare Pages) |
 | **Lingkungan Pengembangan** | Visual Studio Code (VS Code) |
 | **Strategi Data** | **Dual-Mode / Local-First**. Mode `local` memakai `localStorage`; mode `supabase` memakai PostgreSQL + Supabase Auth melalui antarmuka *repository* yang sama |
@@ -21,6 +21,7 @@
 | v2.2 | Penyempurnaan storefront & admin: hapus akses Admin dari halaman pelanggan, banner promo multi-gambar yang dapat diunggah & berganti otomatis, gambar + deskripsi per produk, hapus teks akun demo di login, perbaikan modal detail pesanan yang tidak dapat discroll ke atas, dan periode laporan **rentang tanggal** |
 | v2.3 | Implementasi Tahap 2: mode `supabase` (PostgreSQL JSONB state + RPC atomik + RLS + Supabase Auth email/password untuk admin), seed khusus admin, dan deploy static export ke Cloudflare Pages |
 | v2.4 | Penambahan **Cetak Struk Pembayaran Pelanggan** dari modal rincian pesanan admin: pratinjau struk berisi identitas toko, data pesanan, item, total, metode & status, serta tombol cetak/simpan PDF dengan tata letak print khusus struk |
+| v3.0 | **Rebranding tampilan menjadi Apokat-Apoket** + integrasi **Mobile UI Adaptation** dari `design.md`: palet hijau-putih baru, header ringkas dengan pencarian, bottom navigation publik 3 menu, filter pill, kartu produk dengan stepper & modal detail produk, stepper checkout `Data → Pembayaran → Konfirmasi`, timeline status pesanan, serta modal admin mobile yang dapat discroll. Identifier teknis lama dipertahankan untuk kompatibilitas data |
 
 > **Dokumen ini adalah sumber kebenaran (*source of truth*) proyek.** Setiap implementasi wajib mengacu pada PRD ini. Jika ditemukan kebutuhan perubahan di tengah pengerjaan, perbarui PRD terlebih dahulu, baru ubah kode.
 
@@ -28,7 +29,7 @@
 
 ## 1. Ringkasan Eksekutif & Tujuan Produk
 
-**Avocadoid** adalah aplikasi web untuk mengelola operasional toko alpukat yang mencakup:
+**Apokat-Apoket** adalah aplikasi web untuk mengelola operasional toko alpukat yang mencakup:
 
 1. **Katalog & Checkout Pelanggan** dengan pilihan metode pembayaran (**Transfer Bank**, **QRIS**, dan **Bayar di Toko**) serta unggah bukti transaksi untuk pembayaran non-tunai.
 2. **Manajemen Stok Gudang Perishable (Anti-Busuk)** dengan satuan **kilogram (kg, bilangan bulat / tanpa desimal)** untuk alpukat segar, pemantauan **tanggal masuk & tanggal estimasi busuk**, serta **konversi stok matang berlebih menjadi Alpukat Frozen (per 500 gram / 0,5 kg)** sebelum membusuk.
@@ -153,9 +154,10 @@
   - Produk hanya boleh **dihapus permanen** jika belum pernah direferensikan oleh batch, pesanan, konversi, atau susut. Jika sudah direferensikan, aksi hapus diganti dengan penonaktifan.
   - Perubahan harga hanya berlaku untuk pesanan baru (pesanan lama memakai snapshot). Perubahan gambar/deskripsi hanya memengaruhi tampilan katalog, bukan snapshot pesanan.
 - **Pengaturan Toko (Admin):**
-  - `store_name` (default "Avocadoid"), `address`, `phone`, nama bank, nomor rekening, nama pemilik rekening, gambar QRIS (data URL), teks instruksi pembayaran, dan **daftar banner toko** (`banners`).
+  - `store_name` (default "Apokat-Apoket"), `address`, `phone`, nama bank, nomor rekening, nama pemilik rekening, gambar QRIS (data URL), teks instruksi pembayaran, dan **daftar banner toko** (`banners`).
   - **Banner toko:** admin dapat mengunggah **lebih dari satu** gambar banner (JPG/PNG/WebP, dikompresi otomatis menjadi JPEG). Banner tampil di bagian atas halaman pelanggan, ukurannya menyesuaikan layar, dan berganti otomatis (slide) setiap ±5 detik. Maksimal **6 banner** agar kuota `localStorage` tetap aman. Jika daftar banner kosong, halaman pelanggan memakai hero hijau bawaan.
-  - Nilai default: data rekening contoh (mis. Bank Contoh Nusantara / 1234567890 / Avocadoid Demo) dan gambar QRIS placeholder statis yang dibuat offline; admin dapat menggantinya. Seed tidak mengisi banner sehingga hero bawaan tetap tampil sampai admin mengunggah banner.
+  - Nilai default: data rekening contoh (mis. Bank Contoh Nusantara / 1234567890 / Apokat-Apoket Demo) dan gambar QRIS placeholder statis yang dibuat offline; admin dapat menggantinya. Seed tidak mengisi banner sehingga hero bawaan tetap tampil sampai admin mengunggah banner.
+  - **Migrasi branding data lama:** saat data dibaca/dinormalisasi, `store_name` lama `"Avocadoid"` dan `bank_account_holder` lama `"Avocadoid Demo"` diperbarui otomatis menjadi `"Apokat-Apoket"` dan `"Apokat-Apoket Demo"`. Nilai pengaturan kustom admin tidak diubah.
   - Info ini dipakai di halaman checkout (instruksi Transfer/QRIS), header laporan, dan storefront (banner).
 - **Reset Data Demo (Mode Local):**
   - Tersedia di halaman Pengaturan Admin dengan dialog konfirmasi.
@@ -210,22 +212,41 @@
   - **Histori konversi** (minimal 1 pada bulan berjalan) dan **histori susut** (minimal 1 pada bulan berjalan, termasuk dari batch kedaluwarsa), dengan **Nilai Susut** yang dapat dilihat di laporan.
 - **Konsistensi Seed:** `remaining_qty` setiap batch, daftar pesanan terkonfirmasi, alokasi batch, konversi, dan susut pada seed harus saling konsisten dan memenuhi seluruh invariant Bagian 5. Seed tidak boleh membuat stok minus atau `remaining_qty > initial_qty`.
 
+### 2.8 Branding, Mobile UI & Kompatibilitas Identifier
+
+- **Nama tampilan resmi:** **Apokat-Apoket** (dengan tanda hubung). Nama ini dipakai pada judul metadata halaman, header/footer pelanggan, panel admin, halaman login admin, struk (fallback bila nama toko kosong), README, dan dokumentasi desain.
+- **Acuan visual mobile:** `design.md` — palet hijau-putih (`#F6F9F7`, `#FFFFFF`, `#1B4332`, `#2D6A4F`, `#40916C`, `#EBF7EF`, `#D8E6DC`, `#111827`, `#6B7280`, `#B45309`, `#991B1B`), tipografi Plus Jakarta Sans/Inter, kartu `rounded-2xl`, CTA minimal 48px, dan *safe area* bawah.
+- **Identifier teknis yang dipertahankan (tidak di-rebranding):**
+  - Prefix kode pesanan `AVC-YYMMDD-XXXX` (tetap `AVC-` agar kode lama dan format di `design.md` tetap valid).
+  - Kunci penyimpanan lokal `avocadoid:v1:db`, `avocadoid:v1:session`, `avocadoid:v1:cart`.
+  - Nama tabel/fungsi Supabase `avocadoid_state`, `avocadoid_admins`, dan RPC `avocadoid_*`, serta file migrasi `supabase/migrations/0001_avocadoid.sql`.
+  - Nama paket `avocadoid`, proyek Cloudflare `avocado-store`, default env admin lokal `NEXT_PUBLIC_ADMIN_PASSWORD=avocadoid123`, serta antarmuka `AvocadoidRepository`.
+- **Tujuan kompatibilitas:** rebranding tidak boleh menghilangkan data lokal/Supabase yang sudah ada, mengubah skema, atau memutus alur bisnis. Data lama dengan default nama toko lama dimigrasikan otomatis sesuai Bagian 2.5.
+
 ---
 
 ## 3. Fitur Utama per Panel
 
 ### 3.1 Panel Pelanggan
 
+- **Mobile UI (mengacu `design.md`):**
+  - **Header ringkas mobile:** lokasi/nama toko, kolom pencarian produk, dan ikon keranjang dengan *badge* jumlah item; **tanpa** ikon/menu Admin. Pencarian mengirim query `?q=` ke katalog dan menyaring produk berdasarkan nama/deskripsi.
+  - **Navigasi bawah publik (3 menu):** `Katalog` (`/`), `Checkout` (`/checkout`), `Status` (`/status`), aktif sesuai rute, dengan *safe area* bawah dan tanpa tautan Admin.
+  - **Filter pill:** `Semua`, `Segar (kg)`, `Frozen 500g`.
+  - **Kartu produk mobile:** gambar/ikon, badge kategori, estimasi kedaluwarsa terdekat, nama, deskripsi singkat, harga per kg/pack, stok tersedia, kontrol jumlah integer `-`/`+`, dan tombol `Tambah`. Produk stok 0 menampilkan `Stok habis` (nonaktif).
+  - **Modal/sheet detail produk:** foto penuh di atas, badge kategori, informasi kesegaran/masa simpan, deskripsi (maks. 500 karakter), stepper kuantitas integer dibatasi stok, dan tombol `Tambah ke Keranjang`.
 - **Katalog Produk (`/`):**
   - **Banner toko di bagian atas:** bila admin mengunggah banner, tampilkan carousel gambar banner yang berganti otomatis (±5 detik), dengan indikator titik dan tombol navigasi. Ukuran gambar menyesuaikan lebar layar. Bila belum ada banner, tampilkan hero hijau bawaan.
   - Menampilkan produk aktif (segar per kg dan frozen per 500 g) lengkap dengan **gambar produk** (bila diunggah; jika tidak, ikon kategori), nama, **deskripsi produk**, harga, ketersediaan stok tersedia (kg/pack), serta info kesegaran (tanggal estimasi busuk terdekat dari batch tersedia).
   - Produk dengan stok tersedia 0 tetap tampil dengan label "Stok habis" dan tidak dapat ditambahkan ke keranjang.
-- **Navigasi pelanggan:** header dan footer halaman pelanggan **tidak menampilkan tombol/tautan Admin**. Admin mengakses panel melalui URL `/admin` secara langsung.
+  - Pada layar mobile, katalog ditampilkan lebih awal setelah banner/promo; bagian metrik, keunggulan, cara pesan, dan blok kepercayaan tetap tersedia setelahnya.
+- **Navigasi pelanggan:** header, footer, *drawer*, dan bottom navigation halaman pelanggan **tidak menampilkan tombol/tautan Admin**. Admin mengakses panel melalui URL `/admin` secara langsung.
 - **Keranjang:**
   - Menambah/mengurangi jumlah item dengan bilangan bulat (minimal 1 bila ada di keranjang), menghitung subtotal & total otomatis.
   - Jumlah tidak boleh melebihi stok tersedia saat ini; pelanggan diberi umpan balik jelas.
   - Keranjang disimpan di memori/`localStorage` browser dan divalidasi ulang saat checkout.
 - **Checkout (`/checkout`):**
+  - **Stepper ringkas** tiga langkah: `Data` → `Pembayaran` → `Konfirmasi`. Tombol CTA `Buat Pesanan` penuh (*full-width*) dengan tinggi minimal 48px dan radius `rounded-xl`.
   - Input data pemesan: nama (wajib), kontak (wajib), opsi pemenuhan `PICKUP` (ambil di toko) / `DELIVERY` (antar), dan catatan (alamat/catatan tambahan).
   - Pilih metode bayar: **Transfer**, **QRIS**, atau **Bayar di Toko**.
   - Jika memilih **Transfer** atau **QRIS**, tampilkan instruksi/tujuan bayar dari Pengaturan Toko (rekening atau gambar QRIS) dan kolom **unggah bukti transaksi** yang wajib; tampilkan pratinjau gambar, izinkan ganti/hapus, validasi tipe & ukuran.
@@ -234,6 +255,7 @@
   - Submit membuat pesanan `PENDING` (stok tidak berubah), lalu mengarahkan ke halaman status dengan kode pesanan.
 - **Cek Status Pesanan (`/status`):**
   - Form input kode pesanan; dapat juga dibuka via `/status?code=AVC-...`.
+  - **Timeline status visual** berbahasa Indonesia: `Menunggu Konfirmasi` (`PENDING`) → `Dikonfirmasi` (`CONFIRMED` + `confirmed_at` WIB) atau `Dibatalkan` (`CANCELLED`), dengan penanda langkah selesai/aktif/batal.
   - Menampilkan kode pesanan, tanggal dibuat, ringkasan item (nama, qty, satuan, harga, subtotal), total, metode bayar, status (`PENDING` / `CONFIRMED` / `CANCELLED`), dan waktu konfirmasi bila sudah dikonfirmasi.
   - Label status berbahasa Indonesia: Menunggu Konfirmasi / Dikonfirmasi / Dibatalkan.
 
@@ -244,6 +266,12 @@ Semua halaman di bawah `/admin` kecuali login berada dalam layout terproteksi de
 - **Halaman Login Admin (`/admin/login`):**
   - Form username & password; validasi kredensial lokal; pesan error jelas bila salah; redirect ke `/admin` bila berhasil.
   - **Tidak menampilkan teks akun demo/kredensial default** di bawah form. Kredensial default tetap terdokumentasi di README/env.
+  - Branding halaman login dan seluruh panel admin memakai **Apokat-Apoket**.
+- **Mobile Admin (ringkasan `design.md`):**
+  - Login mobile tetap bersih tanpa teks kredensial demo.
+  - Dashboard & antrean memakai kartu metrik ringkas, **Nilai Susut** tetap terpisah, peringatan batch FEFO H-0 s.d. H+2.
+  - Modal detail pesanan tampil sebagai *bottom sheet* di layar kecil dengan tinggi maksimum ±92% viewport, area isi dapat di-*scroll* penuh termasuk ke atas, dan header modal tetap terlihat.
+  - Tombol **Cetak Struk** tetap menyembunyikan data internal (HPP, laba, alokasi batch).
 - **Dashboard Ringkas (`/admin`):**
   - Kartu ringkasan: omzet & jumlah transaksi (hari ini dan bulan berjalan), jumlah pesanan menunggu konfirmasi, total stok segar tersedia (kg), total stok frozen tersedia (pack 500 g), serta **Nilai Susut** (hari ini/bulan berjalan) sebagai kartu terpisah.
   - Daftar peringatan batch mendekati busuk: batch `ACTIVE` dengan `expiry_date` hari ini s.d. H+2, diurutkan dari yang paling dekat, menampilkan sisa qty, tanggal, dan tautan ke halaman Stok.
@@ -298,7 +326,7 @@ Semua halaman di bawah `/admin` kecuali login berada dalam layout terproteksi de
   - Excel (`.xlsx`): disusun client-side dengan header, kolom angka/rupiah, dan ringkasan rapi (lihat 2.6).
   - PDF (`.pdf`) & Print: `jspdf` + `jspdf-autotable` dan CSS `@media print`.
 - **Pemisahan Lapisan Data (*Repository Pattern*):**
-  - **Mode Presentasi (`NEXT_PUBLIC_DATA_MODE=local`, default):** data disimpan di `localStorage` browser dengan kunci berversi (mis. `avocadoid:v1:db`) dan seed data awal. Berjalan penuh tanpa internet/database online. Kuota/error penyimpanan ditangani dengan pesan yang jelas.
+  - **Mode Presentasi (`NEXT_PUBLIC_DATA_MODE=local`, default):** data disimpan di `localStorage` browser dengan kunci berversi `avocadoid:v1:db` (dipertahankan untuk kompatibilitas data) dan seed data awal. Berjalan penuh tanpa internet/database online. Kuota/error penyimpanan ditangani dengan pesan yang jelas.
   - **Mode Produksi Online (`NEXT_PUBLIC_DATA_MODE=supabase`):** memakai Supabase PostgreSQL dan Supabase Auth. Antarmuka repository yang sama diimplementasikan ulang tanpa mengubah komponen UI maupun logika domain. Tabel `avocadoid_state` (JSONB + `version`) menyimpan state toko; akses tabel langsung ditutup RLS dan seluruh akses melalui RPC. RPC publik hanya membuka katalog aktif, pencarian satu pesanan berdasarkan kode, dan pembuatan pesanan `PENDING` dengan validasi harga/stok di server. RPC admin mensyaratkan Supabase Auth + keanggotaan `avocadoid_admins`, dan mutasi disimpan atomik dengan *optimistic locking*.
   - **Hosting:** build static export (`NEXT_STATIC_EXPORT=1`) ke `out/` lalu deploy ke Cloudflare Pages (`avocado-store`). Env `NEXT_PUBLIC_*` di-*inline* saat build.
 - **Struktur Folder yang Disarankan:**
@@ -477,6 +505,8 @@ Semua kuantitas stok/transaksi bertipe integer; semua nominal Rupiah bertipe int
 - [ ] Seed relatif tanggal pertama memuat produk, batch (kedaluwarsa/mendekati busuk/aman), pesanan pending/terkonfirmasi/batal, konversi, dan susut yang konsisten; Reset Data Demo berfungsi.
 - [ ] Unit test domain lulus, `tsc --noEmit` bersih, dan `npm run build` berhasil.
 - [ ] UI berbahasa Indonesia, responsif, dan format Rupiah/tanggal sesuai `id-ID`.
+- [ ] Branding tampilan konsisten memakai **Apokat-Apoket** (metadata, header/footer, login/admin, struk fallback, default pengaturan toko) tanpa mengubah identifier teknis lama dan tanpa merusak data tersimpan.
+- [ ] UI mobile mengikuti `design.md`: palet hijau-putih baru, header ringkas + pencarian + badge keranjang, bottom navigation publik 3 menu tanpa Admin, filter pill, kartu produk dengan stepper integer, modal/sheet detail produk, stepper checkout `Data → Pembayaran → Konfirmasi`, timeline status, dan modal admin mobile yang dapat discroll.
 
 **Tambahan Kriteria Penerimaan Tahap 2 (Mode Supabase + Cloudflare Pages):**
 

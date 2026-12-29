@@ -156,7 +156,7 @@ export function AdminShell({
             </span>
             <span className="leading-tight">
               <span className="block text-base font-extrabold tracking-tight text-forest">
-                Avocadoid
+                Apokat-Apoket
               </span>
               <span className="block text-[11px] font-medium text-muted">
                 Panel Admin
@@ -213,7 +213,7 @@ export function AdminShell({
             </span>
             <span className="leading-tight">
               <span className="block text-sm font-extrabold text-forest">
-                Avocadoid
+                Apokat-Apoket
               </span>
               <span className="block text-[10px] font-medium text-muted">
                 Panel Admin · {username}

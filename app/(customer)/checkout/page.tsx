@@ -229,8 +229,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-7 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
+    <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-10 lg:px-8">
+      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-5 py-6 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
         <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-leaf/25 blur-2xl" />
         <div className="relative">
           <Link
@@ -240,28 +240,26 @@ export default function CheckoutPage() {
             ← Kembali ke keranjang
           </Link>
           <p className="eyebrow mt-4 text-mint/60">Checkout</p>
-          <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-4xl">
             Checkout Pesanan
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-mint/75">
             Lengkapi data pemesan dan pilih metode pembayaran. Stok baru dipotong
             setelah admin mengonfirmasi pesanan.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold">
-            {['Data pemesan', 'Metode pembayaran', 'Konfirmasi admin'].map(
-              (step, index) => (
-                <span
-                  key={step}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 text-mint/85 ring-1 ring-inset ring-white/10"
-                >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white/15 text-[9px] font-bold text-white">
-                    {index + 1}
-                  </span>
-                  {step}
+          <ol className="mt-5 grid grid-cols-3 gap-2 text-[10px] font-semibold sm:text-[11px]">
+            {['Data', 'Pembayaran', 'Konfirmasi'].map((step, index) => (
+              <li
+                key={step}
+                className="flex min-w-0 items-center gap-1.5 rounded-xl bg-white/[0.08] px-2 py-2 text-mint/85 ring-1 ring-inset ring-white/10 sm:gap-2 sm:px-3"
+              >
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold text-white">
+                  {index + 1}
                 </span>
-              ),
-            )}
-          </div>
+                <span className="truncate">{step}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
 
@@ -706,7 +704,7 @@ export default function CheckoutPage() {
 
               <Button
                 type="submit"
-                className="mt-5 w-full"
+                className="mt-5 min-h-12 w-full rounded-xl"
                 size="lg"
                 loading={submitting}
                 disabled={compressing || hasInvalidRows || rows.length === 0}

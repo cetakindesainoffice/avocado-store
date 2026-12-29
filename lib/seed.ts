@@ -32,7 +32,7 @@ function proofPlaceholder(title: string, subtitle: string, color: string): strin
   <text x="48" y="188" font-family="Arial, sans-serif" font-size="14" fill="#475569">Status: BERHASIL (DEMO)</text>
   <text x="48" y="214" font-family="Arial, sans-serif" font-size="14" fill="#475569">Dokumen ini hanya contoh bukti untuk data awal.</text>
   <line x1="48" y1="236" x2="432" y2="236" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="48" y="268" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Avocadoid - Data Demo</text>
+  <text x="48" y="268" font-family="Arial, sans-serif" font-size="13" fill="#64748b">Apokat-Apoket - Data Demo</text>
 </svg>`;
   return svgDataUrl(svg);
 }
@@ -64,7 +64,7 @@ function qrisPlaceholder(): string {
   <rect width="480" height="560" rx="24" fill="#ffffff"/>
   <rect x="0" y="0" width="480" height="82" rx="24" fill="#166534"/>
   <text x="240" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#ffffff">QRIS DEMO</text>
-  <text x="240" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#dcfce7">Avocadoid - contoh gambar QRIS</text>
+  <text x="240" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#dcfce7">Apokat-Apoket - contoh gambar QRIS</text>
   <rect x="${originX - 12}" y="${originY - 12}" width="${n * size + 24}" height="${n * size + 24}" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
   ${cells.join('')}
   ${finder(originX, originY)}

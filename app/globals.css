@@ -5,16 +5,16 @@
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     "Noto Sans", sans-serif;
 
-  /* Design tokens Avocadoid (DESIGN_Avocadoid.md) */
-  --color-canvas: #fafcfa;
+  /* Design tokens Apokat-Apoket (design.md) */
+  --color-canvas: #f6f9f7;
   --color-surface: #ffffff;
   --color-forest: #1b4332;
   --color-brand: #2d6a4f;
   --color-leaf: #40916c;
-  --color-mint: #f0fdf4;
-  --color-mint-border: #b7e4c7;
-  --color-ink: #1f2937;
-  --color-muted: #4b5563;
+  --color-mint: #ebf7ef;
+  --color-mint-border: #d8e6dc;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
   --color-warn: #b45309;
   --color-danger: #991b1b;
 }
@@ -31,7 +31,7 @@ body {
 }
 
 ::selection {
-  background-color: #b7e4c7;
+  background-color: #ebf7ef;
   color: #1b4332;
 }
 
@@ -45,9 +45,24 @@ body {
 
   .surface-card {
     border: 1px solid color-mix(in srgb, var(--color-mint-border) 75%, transparent);
-    border-radius: 1.75rem;
+    border-radius: 1rem;
     background-color: var(--color-surface);
     box-shadow: 0 1px 2px rgb(27 67 50 / 0.04);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Ruang untuk bottom navigation publik pada layar mobile. */
+@media (max-width: 767px) {
+  .customer-bottom-safe {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
 }
 

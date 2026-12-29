@@ -12,6 +12,7 @@ import {
   createProduct,
   deleteProduct,
   logWaste,
+  migrateLegacyStoreBranding,
   normalizeDatabase,
   updateProduct,
   updateSettings,
@@ -470,7 +471,7 @@ export class SupabaseRepository implements AvocadoidRepository {
       stock_batches: Array.isArray(payload.stock_batches)
         ? payload.stock_batches
         : [],
-      settings: payload.settings,
+      settings: migrateLegacyStoreBranding(payload.settings).settings,
     };
   }
 

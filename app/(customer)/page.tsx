@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   EmptyState,
+  Modal,
   PageLoading,
   cn,
 } from '@/components/ui';
@@ -152,8 +153,25 @@ export default function CatalogPage() {
   const [banners, setBanners] = useState<StoreBanner[]>([]);
   const [bannerIndex, setBannerIndex] = useState(0);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [cardQty, setCardQty] = useState<Record<string, number>>({});
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  const [detailQty, setDetailQty] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('q') ?? '';
+    const trimmed = query.trim();
+    setSearchQuery(trimmed);
+    if (!trimmed) return;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById('katalog')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 200);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -240,22 +258,72 @@ export default function CatalogPage() {
     .filter((p) => p.category === 'FROZEN_500G')
     .reduce((sum, p) => sum + (availability[p.id]?.sellable_qty ?? 0), 0);
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredProducts = useMemo(
     () =>
-      categoryFilter === 'ALL'
-        ? products
-        : products.filter((product) => product.category === categoryFilter),
-    [products, categoryFilter],
+      products.filter((product) => {
+        const matchesCategory =
+          categoryFilter === 'ALL' || product.category === categoryFilter;
+        if (!matchesCategory) return false;
+        if (!normalizedQuery) return true;
+        return `${product.name} ${product.description}`
+          .toLowerCase()
+          .includes(normalizedQuery);
+      }),
+    [products, categoryFilter, normalizedQuery],
   );
 
   const qtyInCart = (productId: string) =>
     items.find((line) => line.product_id === productId)?.qty ?? 0;
 
+  const clearFilters = () => {
+    setCategoryFilter('ALL');
+    setSearchQuery('');
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
+
+  const getCardQty = (productId: string, max: number) =>
+    Math.min(Math.max(1, cardQty[productId] ?? 1), Math.max(1, max));
+
+  const setCardQuantity = (productId: string, next: number, max: number) => {
+    setCardQty((previous) => ({
+      ...previous,
+      [productId]: Math.min(Math.max(1, next), Math.max(1, max)),
+    }));
+  };
+
+  const openDetail = (product: Product) => {
+    setDetailProduct(product);
+    setDetailQty(1);
+  };
+
+  const detailStock = detailProduct
+    ? (availability[detailProduct.id]?.sellable_qty ?? 0)
+    : 0;
+  const detailInCart = detailProduct ? qtyInCart(detailProduct.id) : 0;
+  const detailRemaining = Math.max(0, detailStock - detailInCart);
+  const detailNearest = detailProduct
+    ? (availability[detailProduct.id]?.nearest_expiry ?? null)
+    : null;
+  const detailIsFresh = detailProduct?.category === 'FRESH_KG';
+  const detailDaysLeft =
+    detailNearest !== null ? diffDays(today, detailNearest) : null;
+
+  const addFromDetail = () => {
+    if (!detailProduct || detailRemaining <= 0) return;
+    const qty = Math.min(detailQty, detailRemaining);
+    add(detailProduct.id, qty);
+    setDetailProduct(null);
+  };
+
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 pb-12 pt-4 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="flex flex-col">
       {/* Hero split bento */}
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-forest px-6 py-9 text-white shadow-[0_28px_70px_-34px_rgba(27,67,50,0.65)] sm:px-9 sm:py-11 lg:px-10 lg:py-12">
+      <section className="order-1 grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
+        <div className="relative isolate order-2 overflow-hidden rounded-[2rem] bg-forest px-5 py-7 text-white shadow-[0_28px_70px_-34px_rgba(27,67,50,0.65)] sm:px-9 sm:py-11 lg:order-1 lg:px-10 lg:py-12">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-leaf/25 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-24 right-16 h-56 w-56 rounded-full bg-lime-300/10 blur-2xl" />
           <div className="pointer-events-none absolute bottom-6 right-8 hidden select-none text-[9rem] opacity-[0.06] sm:block">
@@ -267,16 +335,16 @@ export default function CatalogPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-lime-300" />
               Alpukat segar &amp; frozen 500 g
             </span>
-            <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="mt-4 max-w-2xl text-3xl font-extrabold leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-[3.4rem]">
               Alpukat segar pilihan, dari kebun ke dapur Anda.
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-mint/80 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-mint/80 sm:mt-4 sm:text-base">
               Pesan alpukat segar per kilogram atau frozen 500 g yang praktis.
               Setiap batch dipantau tanggal kesegarannya, dan pesanan
               dikonfirmasi admin sebelum stok dipotong.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7">
               <a
                 href="#katalog"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-forest shadow-sm transition hover:bg-mint"
@@ -320,7 +388,7 @@ export default function CatalogPage() {
         </div>
 
         {/* Media showcase / carousel */}
-        <div className="relative min-h-[360px] overflow-hidden rounded-[2rem] border border-mint-border/80 bg-mint shadow-sm lg:min-h-full">
+        <div className="relative order-1 min-h-[260px] overflow-hidden rounded-[2rem] border border-mint-border/80 bg-mint shadow-sm sm:min-h-[340px] lg:order-2 lg:min-h-full">
           {activeBanner ? (
             <section
               aria-label="Banner promo toko"
@@ -387,7 +455,7 @@ export default function CatalogPage() {
               ) : null}
             </section>
           ) : (
-            <div className="flex min-h-[360px] h-full flex-col justify-between bg-[radial-gradient(circle_at_20%_10%,#ffffff_0%,#f0fdf4_42%,#d7f2df_100%)] p-5 sm:p-6">
+            <div className="flex h-full min-h-[260px] flex-col justify-between bg-[radial-gradient(circle_at_20%_10%,#ffffff_0%,#ebf7ef_42%,#d8e6dc_100%)] p-5 sm:min-h-[340px] sm:p-6">
               <div className="flex flex-wrap gap-2">
                 <span className="rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand ring-1 ring-inset ring-mint-border backdrop-blur">
                   Fresh harvest
@@ -429,7 +497,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Strip metrik */}
-      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="order-4 mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:order-2 lg:mt-4">
         {[
           {
             label: 'Varian aktif',
@@ -468,7 +536,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Keunggulan */}
-      <section className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch">
+      <section className="order-5 mt-10 grid gap-6 lg:order-3 lg:mt-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-stretch">
         <div className="relative min-h-[320px] overflow-hidden rounded-[2rem] border border-mint-border/70 bg-gradient-to-br from-mint via-white to-[#e8f7ed] p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-brand/10 blur-xl" />
           <div className="relative flex h-full flex-col justify-between">
@@ -517,7 +585,7 @@ export default function CatalogPage() {
         </div>
 
         <div className="rounded-[2rem] border border-mint-border/70 bg-white p-6 shadow-sm shadow-forest/[0.03] sm:p-8">
-          <p className="eyebrow text-leaf">Kenapa Avocadoid</p>
+          <p className="eyebrow text-leaf">Kenapa Apokat-Apoket</p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">
             Dibuat untuk alpukat yang tidak terbuang sia-sia.
           </h2>
@@ -550,7 +618,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Cara pesan */}
-      <section id="cara-pesan" className="mt-14 scroll-mt-28">
+      <section id="cara-pesan" className="order-6 mt-10 scroll-mt-36 lg:order-4 lg:mt-14 lg:scroll-mt-28">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow text-leaf">Cara pesan</p>
@@ -588,7 +656,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Katalog */}
-      <section id="katalog" className="mt-14 scroll-mt-28">
+      <section id="katalog" className="order-2 mt-6 scroll-mt-36 lg:order-5 lg:mt-14 lg:scroll-mt-28">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-leaf">Katalog</p>
@@ -621,6 +689,24 @@ export default function CatalogPage() {
           </div>
         </div>
 
+        {searchQuery ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-mint-border bg-mint/60 px-4 py-2.5 text-xs text-muted">
+            <span>
+              Hasil pencarian untuk{' '}
+              <span className="font-semibold text-ink">
+                &ldquo;{searchQuery}&rdquo;
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="font-semibold text-brand hover:underline"
+            >
+              Hapus pencarian
+            </button>
+          </div>
+        ) : null}
+
         {error ? (
           <Alert tone="error" className="mt-5">
             {error}
@@ -639,12 +725,20 @@ export default function CatalogPage() {
         ) : filteredProducts.length === 0 ? (
           <div className="mt-6">
             <EmptyState
-              title="Belum ada produk pada kategori ini"
-              description="Coba pilih kategori lain atau lihat semua produk."
+              title={
+                searchQuery
+                  ? 'Produk tidak ditemukan'
+                  : 'Belum ada produk pada kategori ini'
+              }
+              description={
+                searchQuery
+                  ? `Tidak ada produk yang cocok dengan pencarian "${searchQuery}".`
+                  : 'Coba pilih kategori lain atau lihat semua produk.'
+              }
               action={
                 <button
                   type="button"
-                  onClick={() => setCategoryFilter('ALL')}
+                  onClick={clearFilters}
                   className="text-sm font-semibold text-brand hover:underline"
                 >
                   Lihat semua produk
@@ -653,7 +747,7 @@ export default function CatalogPage() {
             />
           </div>
         ) : (
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {filteredProducts.map((product) => {
               const stock = availability[product.id]?.sellable_qty ?? 0;
               const nearest = availability[product.id]?.nearest_expiry ?? null;
@@ -666,12 +760,24 @@ export default function CatalogPage() {
                 nearest >= today &&
                 daysLeft !== null &&
                 daysLeft <= 2;
+              const remaining = Math.max(0, stock - inCart);
+              const selectedQty = getCardQty(product.id, remaining);
+              const description =
+                product.description ||
+                (isFresh
+                  ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
+                  : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.');
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-[1.75rem] border border-mint-border/70 bg-white shadow-sm shadow-forest/[0.03] transition duration-300 hover:-translate-y-1 hover:border-brand/25 hover:shadow-lg hover:shadow-forest/10"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-mint-border bg-white shadow-sm shadow-forest/[0.03] transition duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg hover:shadow-forest/10"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-mint via-white to-[#e8f7ed]">
+                  <button
+                    type="button"
+                    onClick={() => openDetail(product)}
+                    aria-label={`Lihat detail ${product.name}`}
+                    className="relative block aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-mint via-white to-[#ebf7ef] text-left sm:aspect-[16/10]"
+                  >
                     {product.image_data ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -700,21 +806,24 @@ export default function CatalogPage() {
                         </span>
                       ) : null}
                     </div>
-                  </div>
+                  </button>
 
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="text-lg font-extrabold tracking-tight text-forest">
-                      {product.name}
-                    </h3>
-                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">
-                      {product.description ||
-                        (isFresh
-                          ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
-                          : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.')}
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <button
+                      type="button"
+                      onClick={() => openDetail(product)}
+                      className="text-left"
+                    >
+                      <h3 className="text-base font-extrabold tracking-tight text-forest sm:text-lg">
+                        {product.name}
+                      </h3>
+                    </button>
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted sm:text-sm">
+                      {description}
                     </p>
 
-                    <div className="mt-4 flex items-baseline gap-1.5">
-                      <span className="text-2xl font-extrabold tracking-tight text-forest tabular-nums">
+                    <div className="mt-3 flex items-baseline gap-1.5">
+                      <span className="text-xl font-extrabold tracking-tight text-forest tabular-nums sm:text-2xl">
                         {formatRupiah(product.price)}
                       </span>
                       <span className="text-xs font-medium text-muted">
@@ -722,7 +831,7 @@ export default function CatalogPage() {
                       </span>
                     </div>
 
-                    <div className="mt-3 space-y-1.5 text-xs">
+                    <div className="mt-2.5 space-y-1 text-xs">
                       <p
                         className={cn(
                           'flex items-center gap-1.5 font-semibold',
@@ -752,29 +861,52 @@ export default function CatalogPage() {
                       ) : null}
                     </div>
 
-                    <div className="mt-auto pt-5">
+                    <div className="mt-auto pt-4">
                       {stock <= 0 ? (
-                        <Button variant="outline" className="w-full" disabled>
+                        <Button
+                          variant="outline"
+                          className="min-h-12 w-full rounded-xl"
+                          disabled
+                        >
                           Stok Habis
                         </Button>
-                      ) : inCart <= 0 ? (
-                        <Button
-                          className="w-full rounded-full"
-                          onClick={() => add(product.id)}
-                        >
-                          + Tambah ke Keranjang
-                        </Button>
                       ) : (
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-muted">
-                            Di keranjang
-                          </span>
-                          <QtyControl
-                            qty={inCart}
-                            max={stock}
-                            onChange={(next) => setQty(product.id, next)}
-                            onDecrementToZero={() => remove(product.id)}
-                          />
+                        <div className="space-y-2.5">
+                          <div className="flex items-center gap-2">
+                            <QtyControl
+                              qty={selectedQty}
+                              max={Math.max(1, remaining)}
+                              onChange={(next) =>
+                                setCardQuantity(product.id, next, remaining)
+                              }
+                              size="sm"
+                            />
+                            <Button
+                              className="min-h-12 flex-1 rounded-xl"
+                              disabled={remaining <= 0}
+                              onClick={() => {
+                                if (remaining <= 0) return;
+                                add(product.id, Math.min(selectedQty, remaining));
+                              }}
+                            >
+                              {remaining <= 0 ? 'Maks. di keranjang' : 'Tambah'}
+                            </Button>
+                          </div>
+                          <div className="flex min-h-5 items-center justify-between gap-2 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => openDetail(product)}
+                              className="font-semibold text-brand transition hover:text-forest hover:underline"
+                            >
+                              Lihat detail
+                            </button>
+                            {inCart > 0 ? (
+                              <span className="font-semibold text-muted">
+                                Di keranjang:{' '}
+                                {formatQtyUnit(inCart, product.unit_label)}
+                              </span>
+                            ) : null}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -787,7 +919,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Keranjang */}
-      <section id="keranjang" className="mt-16 scroll-mt-28">
+      <section id="keranjang" className="order-3 mt-8 scroll-mt-36 lg:order-6 lg:mt-16 lg:scroll-mt-28">
         <Card className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-mint-border/60 bg-mint/35 px-5 py-5 sm:px-6">
             <div>
@@ -948,7 +1080,7 @@ export default function CatalogPage() {
       </section>
 
       {/* Kepercayaan + CTA */}
-      <section className="mt-16 overflow-hidden rounded-[2rem] bg-forest text-white shadow-lg shadow-forest/10">
+      <section className="order-7 mt-12 overflow-hidden rounded-[2rem] bg-forest text-white shadow-lg shadow-forest/10 lg:mt-16">
         <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:p-10">
           <div>
             <p className="eyebrow text-mint/60">Belanja dengan tenang</p>
@@ -1012,6 +1144,146 @@ export default function CatalogPage() {
           </div>
         </div>
       </section>
+
+        <Modal
+          open={detailProduct !== null}
+          onClose={() => setDetailProduct(null)}
+          title={detailProduct?.name ?? 'Detail Produk'}
+          maxWidth="max-w-lg"
+        >
+          {detailProduct ? (
+            <div className="space-y-4">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-mint via-white to-[#ebf7ef]">
+                {detailProduct.image_data ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={detailProduct.image_data}
+                    alt={`Gambar ${detailProduct.name}`}
+                    className="aspect-[16/10] w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-[16/10] items-center justify-center">
+                    <span className="select-none text-7xl">
+                      {detailIsFresh ? '🥑' : '🧊'}
+                    </span>
+                  </div>
+                )}
+                <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                  <Badge tone={detailIsFresh ? 'green' : 'blue'}>
+                    {detailIsFresh ? 'Segar · per kg' : 'Frozen · 500 g'}
+                  </Badge>
+                  {detailIsFresh &&
+                  detailNearest !== null &&
+                  detailDaysLeft !== null &&
+                  detailDaysLeft >= 0 &&
+                  detailDaysLeft <= 2 ? (
+                    <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                      {detailDaysLeft === 0
+                        ? 'Hari ini'
+                        : detailDaysLeft === 1
+                          ? 'Besok'
+                          : `${detailDaysLeft} hari lagi`}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <p
+                  className={cn(
+                    'flex items-center gap-1.5 font-semibold',
+                    detailStock > 0 ? 'text-muted' : 'text-danger',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'inline-block h-2 w-2 rounded-full',
+                      detailStock > 0 ? 'bg-leaf' : 'bg-rose-400',
+                    )}
+                  />
+                  {detailStock > 0
+                    ? `Stok tersedia: ${formatQtyUnit(detailStock, detailProduct.unit_label)}`
+                    : 'Stok habis'}
+                </p>
+                {detailStock > 0 && detailNearest ? (
+                  <span className="text-muted">
+                    ·{' '}
+                    {detailIsFresh
+                      ? 'Batch terdekat segar hingga '
+                      : 'Kedaluwarsa terdekat '}
+                    <span className="font-semibold text-ink">
+                      {formatDateId(detailNearest)}
+                    </span>
+                  </span>
+                ) : null}
+              </div>
+
+              <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
+                {detailProduct.description ||
+                  (detailIsFresh
+                    ? 'Alpukat segar pilihan untuk konsumsi harian. Dijual per kilogram.'
+                    : 'Alpukat matang yang dibekukan per 500 gram agar lebih tahan lama.')}
+              </p>
+
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-extrabold tracking-tight text-forest tabular-nums">
+                  {formatRupiah(detailProduct.price)}
+                </span>
+                <span className="text-xs font-medium text-muted">
+                  / {detailIsFresh ? 'kg' : 'pack 500 g'}
+                </span>
+              </div>
+
+              {detailRemaining > 0 ? (
+                <div className="space-y-3 border-t border-mint-border/70 pt-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-ink">
+                      Jumlah
+                    </span>
+                    <QtyControl
+                      qty={Math.min(Math.max(1, detailQty), detailRemaining)}
+                      max={detailRemaining}
+                      onChange={setDetailQty}
+                    />
+                  </div>
+                  {detailInCart > 0 ? (
+                    <p className="text-xs text-muted">
+                      Di keranjang:{' '}
+                      {formatQtyUnit(detailInCart, detailProduct.unit_label)} ·
+                      Sisa yang bisa ditambah{' '}
+                      {formatQtyUnit(detailRemaining, detailProduct.unit_label)}
+                    </p>
+                  ) : null}
+                  <Button
+                    className="min-h-12 w-full rounded-xl"
+                    onClick={addFromDetail}
+                  >
+                    Tambah ke Keranjang
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3 border-t border-mint-border/70 pt-4">
+                  {detailInCart > 0 ? (
+                    <p className="text-xs text-muted">
+                      Di keranjang:{' '}
+                      {formatQtyUnit(detailInCart, detailProduct.unit_label)}
+                    </p>
+                  ) : null}
+                  <Button
+                    variant="outline"
+                    className="min-h-12 w-full rounded-xl"
+                    disabled
+                  >
+                    {detailStock <= 0
+                      ? 'Stok Habis'
+                      : 'Jumlah di keranjang sudah maksimal'}
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </Modal>
+      </div>
     </div>
   );
 }

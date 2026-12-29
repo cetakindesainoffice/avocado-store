@@ -57,7 +57,7 @@ export function OrderReceipt({
   order: OrderDetail;
   settings: StoreSettings;
 }) {
-  const storeName = settings.store_name.trim() || 'Avocadoid';
+  const storeName = settings.store_name.trim() || 'Apokat-Apoket';
   const address = settings.address.trim();
   const phone = settings.phone.trim();
   const notes = order.notes?.trim();

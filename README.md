@@ -1,8 +1,10 @@
-# Avocadoid 🥑
+# Apokat-Apoket 🥑
 
 Aplikasi web toko alpukat untuk mengelola **katalog & checkout pelanggan**, **stok *perishable* anti-busuk**, **konversi alpukat segar menjadi frozen 500 g**, **antrean konfirmasi pembayaran**, serta **laporan penjualan, susut, konversi, dan stok** dengan ekspor Excel/PDF dan tampilan siap cetak.
 
-Implementasi **Tahap 1 (MVP — mode `local`)** dan **Tahap 2 (mode `supabase` + deploy Cloudflare Pages)** sesuai `PRD_Avocadoid.md` v2.3. Mode `local` menyimpan seluruh data di `localStorage` browser tanpa internet; mode `supabase` menyimpan data di PostgreSQL Supabase, memakai Supabase Auth untuk admin, dan siap di-deploy sebagai situs statis Cloudflare Pages.
+Implementasi **Tahap 1 (MVP — mode `local`)**, **Tahap 2 (mode `supabase` + deploy Cloudflare Pages)**, dan **v3.0 (rebranding Apokat-Apoket + Mobile UI Adaptation)** sesuai `PRD_Avocadoid.md` v3.0 dan `design.md`. Mode `local` menyimpan seluruh data di `localStorage` browser tanpa internet; mode `supabase` menyimpan data di PostgreSQL Supabase, memakai Supabase Auth untuk admin, dan siap di-deploy sebagai situs statis Cloudflare Pages.
+
+> **Catatan rebranding:** seluruh tampilan, metadata, default nama toko/pemilik rekening, dan dokumentasi memakai nama **Apokat-Apoket**. Identifier teknis lama tetap dipertahankan agar data dan integrasi tidak rusak: prefix kode pesanan `AVC-`, kunci `localStorage` `avocadoid:v1:*`, tabel/RPC Supabase `avocadoid_*`, nama paket `avocadoid`, proyek Cloudflare `avocado-store`, dan default password admin lokal `avocadoid123`. Data lokal lama dengan nama toko default `Avocadoid` dimigrasikan otomatis ke `Apokat-Apoket` saat dibaca.
 
 ---
 
@@ -92,9 +94,9 @@ Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm
 
 | Rute | Akses | Keterangan |
 | :--- | :--- | :--- |
-| `/` | Publik | Banner promo (bila diunggah) atau hero hijau, katalog produk aktif bergambar + deskripsi, dan keranjang (`#katalog`, `#keranjang`). Tanpa tombol Admin. |
-| `/checkout` | Publik | Form pemesanan, metode pemenuhan, metode pembayaran, unggah bukti. |
-| `/status` | Publik | Cek status pesanan (mendukung `/status?code=AVC-...`). |
+| `/` | Publik | Banner promo (bila diunggah) atau hero hijau, pencarian produk, filter pill, katalog produk aktif bergambar + deskripsi dengan stepper & modal detail, serta keranjang (`#katalog`, `#keranjang`). Tanpa tombol Admin. |
+| `/checkout` | Publik | Stepper `Data → Pembayaran → Konfirmasi`, ringkasan item, form pemesanan, metode pemenuhan, metode pembayaran, unggah bukti. |
+| `/status` | Publik | Cek status pesanan dengan timeline status (mendukung `/status?code=AVC-...`). |
 | `/admin/login` | Publik (redirect ke `/admin` bila sudah login) | Form login admin (tanpa teks akun demo). |
 | `/admin` | Admin | Dashboard ringkasan + peringatan masa simpan + antrean *pending*. |
 | `/admin/pesanan` | Admin | Antrean pesanan, detail dalam modal responsif (dapat discroll sampai atas), pratinjau bukti, **Cetak Struk** pelanggan (pratinjau + cetak/simpan PDF), Konfirmasi / Batalkan. |
@@ -104,6 +106,13 @@ Variabel `NEXT_PUBLIC_*` disisipkan saat build/start, jadi **jalankan ulang `npm
 | `/admin/pengaturan` | Admin | Pengaturan toko/pembayaran/QRIS, kelola banyak banner promo, Reset Data Demo. |
 
 Seluruh rute di bawah `/admin` selain `/admin/login` dilindungi *auth guard*: selama sesi belum terverifikasi, yang tampil hanya indikator loading ("Memeriksa akses admin..."), bukan konten terproteksi.
+
+### Navigasi Mobile Pelanggan
+
+- **Header ringkas mobile:** lokasi/nama toko, pencarian produk (query `?q=` ke katalog), dan ikon keranjang dengan badge jumlah item; tanpa ikon/menu Admin.
+- **Bottom navigation publik (3 menu):** `Katalog` (`/`), `Checkout` (`/checkout`), `Status` (`/status`), dengan *safe area* bawah dan tanpa tautan Admin.
+- **Detail produk:** modal/*sheet* berisi gambar, badge kategori, info kesegaran, deskripsi, stepper jumlah integer, dan tombol `Tambah ke Keranjang`.
+- **Status pesanan:** timeline `Menunggu Konfirmasi` → `Dikonfirmasi` / `Dibatalkan` sesuai status pesanan.
 
 ---
 
@@ -241,7 +250,8 @@ supabase/
 scripts/build-cloudflare.mjs         # Build static export ke out/
 wrangler.jsonc                       # Konfigurasi Cloudflare Pages (avocado-store)
 tests/                               # Unit test Vitest (domain, laporan, seed, repository, gambar)
-PRD_Avocadoid.md                     # Sumber kebenaran spesifikasi
+PRD_Avocadoid.md                     # Sumber kebenaran spesifikasi (v3.0)
+design.md                            # Panduan desain mobile (adaptasi FreshBasket)
 ```
 
 ### Dual-Mode Repository
@@ -319,4 +329,4 @@ Konfigurasi proyek Cloudflare Pages ada di `wrangler.jsonc` (`pages_build_output
 | Mode Supabase: "Toko belum diinisialisasi" | Login admin ke `/admin/login` terlebih dahulu agar seed awal dibuat. |
 | Mode Supabase: gagal memuat / fungsi RPC tidak ditemukan | Pastikan seluruh isi `supabase/migrations/0001_avocadoid.sql` sudah dijalankan di SQL Editor. |
 | Mode Supabase: login ditolak "Akun ini bukan admin toko" | Daftarkan UUID user Supabase Auth ke tabel `public.avocadoid_admins` (lihat `supabase/README.md`). |
-| Bantuan aturan bisnis | Lihat `PRD_Avocadoid.md` (sumber kebenaran) dan Bagian 4 README ini. |
+| Bantuan aturan bisnis | Lihat `PRD_Avocadoid.md` (sumber kebenaran), `design.md` (UI mobile), dan Bagian 4 README ini. |

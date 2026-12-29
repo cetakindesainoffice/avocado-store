@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export function CustomerFooter() {
   return (
-    <footer className="mt-20 border-t border-mint-border/70 bg-white">
+    <footer className="customer-bottom-safe mt-20 border-t border-mint-border/70 bg-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.35fr_1fr_1fr] lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
@@ -11,7 +11,7 @@ export function CustomerFooter() {
             </span>
             <div>
               <p className="text-base font-extrabold tracking-tight text-forest">
-                Avocadoid
+                Apokat-Apoket
               </p>
               <p className="text-[11px] font-medium text-leaf">
                 Toko Alpukat Segar &amp; Frozen
@@ -79,7 +79,7 @@ export function CustomerFooter() {
 
       <div className="border-t border-mint-border/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>© 2026 Avocadoid. Stok terkendali, alpukat lebih awet.</p>
+          <p>© 2026 Apokat-Apoket. Stok terkendali, alpukat lebih awet.</p>
           <p>Harga dalam Rupiah · jumlah selalu bilangan bulat</p>
         </div>
       </div>

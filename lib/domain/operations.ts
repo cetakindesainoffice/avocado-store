@@ -57,18 +57,39 @@ export function cloneDatabase(db: Database): Database {
 export function defaultSettings(now: Date = new Date()): StoreSettings {
   return {
     id: 'store',
-    store_name: 'Avocadoid',
+    store_name: 'Apokat-Apoket',
     address: 'Jl. Alpukat Segar No. 1, Yogyakarta',
     phone: '0812-0000-0000',
     bank_name: 'Bank Contoh Nusantara',
     bank_account_number: '1234567890',
-    bank_account_holder: 'Avocadoid Demo',
+    bank_account_holder: 'Apokat-Apoket Demo',
     qris_image_data: '',
     payment_instructions:
       'Selesaikan pembayaran sesuai informasi di atas, lalu unggah bukti transaksi. Pesanan diproses setelah admin memverifikasi pembayaran.',
     banners: [],
     updated_at: now.toISOString(),
   };
+}
+
+/**
+ * Memperbarui default branding lama yang tersimpan di pengaturan tanpa
+ * mengubah nama toko/pemilik rekening yang sudah dikustomisasi admin.
+ */
+export function migrateLegacyStoreBranding(settings: StoreSettings): {
+  settings: StoreSettings;
+  changed: boolean;
+} {
+  let next = settings;
+  let changed = false;
+  if (next.store_name === 'Avocadoid') {
+    next = { ...next, store_name: 'Apokat-Apoket' };
+    changed = true;
+  }
+  if (next.bank_account_holder === 'Avocadoid Demo') {
+    next = { ...next, bank_account_holder: 'Apokat-Apoket Demo' };
+    changed = true;
+  }
+  return { settings: next, changed };
 }
 
 export function createEmptyDatabase(now: Date = new Date()): Database {
@@ -155,6 +176,14 @@ export function normalizeDatabase(
         settings = { ...settings, banners: sanitized };
         changed = true;
       }
+    }
+
+    // Migrasi branding lama: default storefront yang tersimpan di data lokal
+    // diperbarui ke nama baru tanpa mengubah pengaturan kustom admin.
+    const branding = migrateLegacyStoreBranding(settings);
+    if (branding.changed) {
+      settings = branding.settings;
+      changed = true;
     }
   }
 

@@ -36,7 +36,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-3xl border border-mint-border/70 bg-surface shadow-sm shadow-forest/5',
+        'rounded-2xl border border-mint-border/80 bg-surface shadow-sm shadow-forest/5',
         className,
       )}
     >
@@ -64,9 +64,9 @@ const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-xs gap-1.5',
-  md: 'px-4 py-2.5 text-sm gap-2',
-  lg: 'px-5 py-3 text-sm gap-2',
+  sm: 'min-h-8 px-3 py-1.5 text-xs gap-1.5',
+  md: 'min-h-11 px-4 py-2.5 text-sm gap-2',
+  lg: 'min-h-12 px-5 py-3 text-sm gap-2',
 };
 
 export function Button({
@@ -260,7 +260,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-forest/45 p-3 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-forest/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -270,19 +270,19 @@ export function Modal({
     >
       <div
         className={cn(
-          'flex max-h-[calc(100vh-1.5rem)] w-full flex-col overflow-hidden rounded-3xl bg-white shadow-2xl shadow-forest/20 ring-1 ring-mint-border sm:max-h-[calc(100vh-2rem)]',
+          'flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl shadow-forest/20 ring-1 ring-mint-border sm:max-h-[calc(100vh-2rem)] sm:rounded-3xl',
           maxWidth,
         )}
       >
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6">
-          <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-mint-border/70 px-5 py-4 sm:px-6">
+          <h2 className="text-base font-semibold text-ink sm:text-lg">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup"
-            className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="shrink-0 rounded-lg p-1.5 text-muted transition hover:bg-mint hover:text-forest"
           >
             <svg
               width="18"
@@ -297,7 +297,7 @@ export function Modal({
             </svg>
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="min-h-0 flex-1 overscroll-contain overflow-y-auto px-5 py-5 sm:px-6">
           {children}
         </div>
       </div>

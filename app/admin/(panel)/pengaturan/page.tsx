@@ -316,7 +316,7 @@ export default function AdminSettingsPage() {
                 id="store-name"
                 type="text"
                 className={inputClass}
-                placeholder="Contoh: Avocadoid"
+                placeholder="Contoh: Apokat-Apoket"
                 value={form.store_name}
                 onChange={(event) => updateField('store_name', event.target.value)}
               />
@@ -398,7 +398,7 @@ export default function AdminSettingsPage() {
                 id="bank-account-holder"
                 type="text"
                 className={inputClass}
-                placeholder="Contoh: Avocadoid Demo"
+                placeholder="Contoh: Apokat-Apoket Demo"
                 value={form.bank_account_holder}
                 onChange={(event) =>
                   updateField('bank_account_holder', event.target.value)

@@ -878,7 +878,7 @@ describe('pengaturan toko', () => {
       updated_at: NOW.toISOString(),
     });
     // Input asli tidak dimutasi.
-    expect(db.settings.store_name).toBe('Avocadoid');
+    expect(db.settings.store_name).toBe('Apokat-Apoket');
   });
 
   it('menolak nama toko kosong dan QRIS bukan data URL gambar', () => {
@@ -1005,5 +1005,40 @@ describe('pengaturan toko', () => {
     // Data yang sudah lengkap tidak dianggap berubah.
     const clean = normalizeDatabase(fx.db, TODAY);
     expect(clean.changed).toBe(false);
+  });
+
+  it('normalizeDatabase memigrasikan default branding lama tanpa menimpa nama kustom', () => {
+    const fx = createBase();
+    const legacyDefaults = normalizeDatabase(
+      {
+        ...fx.db,
+        settings: {
+          ...fx.db.settings,
+          store_name: 'Avocadoid',
+          bank_account_holder: 'Avocadoid Demo',
+        },
+      },
+      TODAY,
+    );
+    expect(legacyDefaults.changed).toBe(true);
+    expect(legacyDefaults.db.settings.store_name).toBe('Apokat-Apoket');
+    expect(legacyDefaults.db.settings.bank_account_holder).toBe(
+      'Apokat-Apoket Demo',
+    );
+
+    const customName = normalizeDatabase(
+      {
+        ...fx.db,
+        settings: {
+          ...fx.db.settings,
+          store_name: 'Toko Alpukat Bu Sari',
+          bank_account_holder: 'Sari Lestari',
+        },
+      },
+      TODAY,
+    );
+    expect(customName.changed).toBe(false);
+    expect(customName.db.settings.store_name).toBe('Toko Alpukat Bu Sari');
+    expect(customName.db.settings.bank_account_holder).toBe('Sari Lestari');
   });
 });

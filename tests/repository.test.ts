@@ -449,7 +449,7 @@ describe('LocalRepository: produk, stok, konversi, susut, pengaturan', () => {
 
   it('pengaturan toko: baca, ubah, validasi QRIS', async () => {
     const initial = await repo.settings.get();
-    expect(initial.store_name).toBe('Avocadoid');
+    expect(initial.store_name).toBe('Apokat-Apoket');
     expect(isImageDataUrl(initial.qris_image_data)).toBe(true);
 
     const updated = await repo.settings.update({

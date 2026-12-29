@@ -16,8 +16,8 @@ const NAV_LINKS = [
 function PinIcon() {
   return (
     <svg
-      width="13"
-      height="13"
+      width="12"
+      height="12"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -53,8 +53,8 @@ function PhoneIcon() {
 function CartIcon() {
   return (
     <svg
-      width="17"
-      height="17"
+      width="18"
+      height="18"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -66,6 +66,25 @@ function CartIcon() {
       <circle cx="9" cy="21" r="1" />
       <circle cx="20" cy="21" r="1" />
       <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+    </svg>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
     </svg>
   );
 }
@@ -93,14 +112,14 @@ export function CustomerHeader() {
   const phone = settings?.phone?.trim();
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* Top utility bar */}
-      <div className="bg-forest text-mint">
-        <div className="mx-auto flex min-h-8 max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-4 py-1.5 text-[11px] font-medium sm:px-6 lg:px-8">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+    <header className="sticky top-0 z-40 border-b border-mint-border/80 bg-white/95 backdrop-blur-xl">
+      {/* Top utility bar (desktop) */}
+      <div className="hidden bg-forest text-mint md:block">
+        <div className="mx-auto flex min-h-8 max-w-7xl items-center justify-between gap-5 px-6 py-1.5 text-[11px] font-medium lg:px-8">
+          <div className="flex min-w-0 items-center gap-4">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-mint/85">
               <PinIcon />
-              <span className="max-w-[38ch] truncate">
+              <span className="max-w-[46ch] truncate">
                 {address || 'Alpukat segar & frozen 500 g langsung dari toko'}
               </span>
             </span>
@@ -114,7 +133,7 @@ export function CustomerHeader() {
               </a>
             ) : null}
           </div>
-          <div className="hidden items-center gap-4 sm:flex">
+          <div className="flex items-center gap-4">
             <span className="text-mint/65">
               Pesanan online · dikonfirmasi admin
             </span>
@@ -128,29 +147,31 @@ export function CustomerHeader() {
         </div>
       </div>
 
-      {/* Navbar utama */}
-      <div className="border-b border-mint-border/70 bg-canvas/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[76px] lg:px-8">
-          <Link href="/" className="group flex items-center gap-2.5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-xl shadow-sm shadow-brand/25 ring-1 ring-inset ring-white/15 transition group-hover:bg-forest">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-16 items-center justify-between gap-3 py-2.5 lg:min-h-[72px]">
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-xl shadow-sm shadow-brand/25 ring-1 ring-inset ring-white/15 transition group-hover:bg-forest">
               🥑
             </span>
-            <span className="leading-tight">
-              <span className="block text-base font-extrabold tracking-tight text-forest">
-                Avocadoid
+            <span className="min-w-0 leading-tight">
+              <span className="block text-base font-extrabold tracking-tight text-forest sm:text-lg">
+                Apokat-Apoket
               </span>
-              <span className="block text-[11px] font-medium text-leaf">
-                Toko Alpukat Segar &amp; Frozen
+              <span className="mt-0.5 flex max-w-[46vw] items-center gap-1 truncate text-[11px] font-medium text-leaf sm:max-w-[34ch]">
+                <PinIcon />
+                <span className="truncate">
+                  {address || 'Toko alpukat segar & frozen'}
+                </span>
               </span>
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-0.5 md:flex">
+          <nav className="hidden items-center gap-0.5 lg:flex">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition hover:bg-mint hover:text-forest"
+                className="rounded-full px-3.5 py-2 text-sm font-semibold text-muted transition hover:bg-mint hover:text-forest"
               >
                 {item.label}
               </Link>
@@ -158,50 +179,61 @@ export function CustomerHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link
-              href="/status"
-              aria-label="Cek status pesanan"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-mint-border bg-white text-brand transition hover:bg-mint md:hidden"
+            <form
+              action="/"
+              method="get"
+              role="search"
+              className="hidden w-52 md:block xl:w-64"
             >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-            </Link>
+              <label htmlFor="header-search-desktop" className="sr-only">
+                Cari produk
+              </label>
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted">
+                  <SearchIcon />
+                </span>
+                <input
+                  id="header-search-desktop"
+                  name="q"
+                  type="search"
+                  placeholder="Cari alpukat..."
+                  className="h-10 w-full rounded-full border border-mint-border bg-canvas pl-9 pr-3.5 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+                />
+              </div>
+            </form>
+
             <Link
               href="/#keranjang"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition hover:bg-forest sm:px-4"
+              aria-label="Keranjang belanja"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-3 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand/20 transition hover:bg-forest"
             >
               <CartIcon />
-              <span>Keranjang</span>
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[11px] font-bold text-white">
+              <span className="hidden sm:inline">Keranjang</span>
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-[11px] font-bold tabular-nums text-white">
                 {loaded ? totalCount : 0}
               </span>
             </Link>
           </div>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-2.5 md:hidden">
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-muted ring-1 ring-inset ring-mint-border/70 transition hover:bg-mint hover:text-forest"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {/* Pencarian ringkas mobile */}
+        <form action="/" method="get" role="search" className="pb-3 md:hidden">
+          <label htmlFor="header-search-mobile" className="sr-only">
+            Cari produk
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted">
+              <SearchIcon />
+            </span>
+            <input
+              id="header-search-mobile"
+              name="q"
+              type="search"
+              placeholder="Cari alpukat segar atau frozen..."
+              className="h-11 w-full rounded-2xl border border-mint-border bg-canvas pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+        </form>
       </div>
     </header>
   );

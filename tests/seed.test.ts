@@ -50,7 +50,7 @@ describe('seed demo relatif terhadap tanggal pertama (D WIB)', () => {
       new Date(`${addDays(D, -90)}T08:00:00+07:00`).toISOString(),
     );
 
-    expect(db.settings.store_name).toBe('Avocadoid');
+    expect(db.settings.store_name).toBe('Apokat-Apoket');
     expect(db.settings.qris_image_data.startsWith('data:image/svg+xml')).toBe(
       true,
     );

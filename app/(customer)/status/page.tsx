@@ -15,6 +15,7 @@ import {
   Button,
   Card,
   PageLoading,
+  cn,
   inputClass,
   tableClass,
   tableWrapClass,
@@ -38,6 +39,132 @@ function statusTone(status: OrderStatus): 'amber' | 'green' | 'red' {
   if (status === 'CONFIRMED') return 'green';
   if (status === 'CANCELLED') return 'red';
   return 'amber';
+}
+
+type TimelineState = 'done' | 'current' | 'upcoming' | 'cancelled';
+
+function TimelineStep({
+  state,
+  title,
+  description,
+  last = false,
+}: {
+  state: TimelineState;
+  title: string;
+  description: string;
+  last?: boolean;
+}) {
+  return (
+    <li className="relative flex gap-3 pb-5 last:pb-0">
+      {!last ? (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute left-[11px] top-6 h-[calc(100%-0.75rem)] w-0.5',
+            state === 'done' ? 'bg-leaf/50' : 'bg-mint-border',
+          )}
+        />
+      ) : null}
+      <span
+        className={cn(
+          'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+          state === 'done' && 'bg-brand text-white',
+          state === 'current' && 'bg-white text-brand ring-2 ring-brand',
+          state === 'upcoming' &&
+            'bg-white text-muted ring-1 ring-mint-border',
+          state === 'cancelled' && 'bg-danger text-white',
+        )}
+        aria-hidden="true"
+      >
+        {state === 'done' ? '✓' : state === 'cancelled' ? '×' : '•'}
+      </span>
+      <div className="min-w-0 pt-0.5">
+        <p
+          className={cn(
+            'text-sm font-semibold',
+            state === 'upcoming' ? 'text-muted' : 'text-ink',
+            state === 'cancelled' && 'text-danger',
+          )}
+        >
+          {title}
+        </p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted">
+          {description}
+        </p>
+      </div>
+    </li>
+  );
+}
+
+function StatusTimeline({ order }: { order: OrderDetail }) {
+  if (order.status === 'CANCELLED') {
+    return (
+      <ol className="space-y-0">
+        <TimelineStep
+          state="done"
+          title="Pesanan dibuat"
+          description={formatDateTimeId(order.created_at)}
+        />
+        <TimelineStep
+          state="done"
+          title="Menunggu Konfirmasi"
+          description="Pesanan sempat menunggu verifikasi admin."
+        />
+        <TimelineStep
+          state="cancelled"
+          title="Dibatalkan"
+          description="Pesanan dibatalkan dan stok tidak dipotong."
+          last
+        />
+      </ol>
+    );
+  }
+  if (order.status === 'CONFIRMED') {
+    return (
+      <ol className="space-y-0">
+        <TimelineStep
+          state="done"
+          title="Pesanan dibuat"
+          description={formatDateTimeId(order.created_at)}
+        />
+        <TimelineStep
+          state="done"
+          title="Menunggu Konfirmasi"
+          description="Pembayaran dan pesanan telah diperiksa admin."
+        />
+        <TimelineStep
+          state="done"
+          title="Dikonfirmasi"
+          description={
+            order.confirmed_at
+              ? formatDateTimeId(order.confirmed_at)
+              : 'Pesanan telah dikonfirmasi admin.'
+          }
+          last
+        />
+      </ol>
+    );
+  }
+  return (
+    <ol className="space-y-0">
+      <TimelineStep
+        state="done"
+        title="Pesanan dibuat"
+        description={formatDateTimeId(order.created_at)}
+      />
+      <TimelineStep
+        state="current"
+        title="Menunggu Konfirmasi"
+        description="Admin sedang memeriksa pembayaran dan pesanan Anda."
+      />
+      <TimelineStep
+        state="upcoming"
+        title="Dikonfirmasi"
+        description="Stok dipotong setelah pesanan dikonfirmasi admin."
+        last
+      />
+    </ol>
+  );
 }
 
 function StatusContent() {
@@ -96,13 +223,13 @@ function StatusContent() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-6 py-8 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
+    <div className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
+      <div className="relative overflow-hidden rounded-[2rem] bg-forest px-5 py-6 text-white shadow-lg shadow-forest/10 sm:px-9 sm:py-9">
         <div className="pointer-events-none absolute -right-14 -top-16 h-56 w-56 rounded-full bg-leaf/25 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-lime-300/10 blur-2xl" />
         <div className="relative">
           <p className="eyebrow text-mint/60">Status Pesanan</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="mt-2 text-xl font-extrabold tracking-tight sm:text-3xl">
             Cek perkembangan pesanan Anda
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-mint/75">
@@ -173,6 +300,13 @@ function StatusContent() {
                 </p>
               ) : null}
             </div>
+          </div>
+
+          <div className="border-b border-mint-border/60 px-5 py-5 sm:px-6">
+            <h2 className="mb-4 text-sm font-bold text-forest">
+              Timeline Status
+            </h2>
+            <StatusTimeline order={order} />
           </div>
 
           <div className="space-y-6 px-5 py-6 sm:px-6">

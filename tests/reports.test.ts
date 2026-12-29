@@ -295,7 +295,7 @@ describe('laporan periode WIB & pemisahan Nilai Susut', () => {
     const june15 = buildReport(fx.db, 'daily', '2026-06-15', NOW);
     expect(june15.label).toBe('Harian — 15 Juni 2026');
     expect(june15.file_part).toBe('harian-2026-06-15');
-    expect(june15.store_name).toBe('Avocadoid');
+    expect(june15.store_name).toBe('Apokat-Apoket');
     expect(june15.generated_at).toBe(NOW.toISOString());
     expect(june15.start_iso).toBe('2026-06-15T00:00:00.000+07:00');
     expect(june15.end_iso).toBe('2026-06-15T23:59:59.999+07:00');
